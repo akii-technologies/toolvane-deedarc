@@ -1,0 +1,19 @@
+{
+  "name": "Orkas",
+  "slug": "orkas",
+  "url": "https://orkas.ai/?source=gh_toolvane",
+  "tagline": "Coordinate an AI team to turn project materials into reports, slides, and media.",
+  "description": "Give Orkas a project goal and working files to get a report, editable slide deck, or finished media. Commander coordinates specialists inside a local-first, open-source desktop app for macOS and Windows. Keep project files on the device by default and choose Orkas-managed models or your own supported provider. The core app is free; model usage and optional services can cost extra.",
+  "category": "Productivity",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/Orkas-AI/Orkas",
+  "tags": [
+    "desktop",
+    "workspace",
+    "ai-agents",
+    "local-first"
+  ],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}
