@@ -1,22 +1,202 @@
 {
-    "affine":  {
-                   "stars":  82050,
-                   "license":  "",
-                   "updated_at":  "2026-12-03"
-               },
-    "bruno":  {
-                  "stars":  48716,
-                  "license":  "MIT",
-                  "updated_at":  "2026-12-03"
-              },
-    "caddy":  {
-                  "stars":  79910,
-                  "license":  "Apache-2.0",
-                  "updated_at":  "2026-12-03"
-              },
-    "coolify":  {
-                    "stars":  67606,
-                    "license":  "Apache-2.0",
-                    "updated_at":  "2026-12-03"
-                }
+  "affine": {
+    "stars": 82358,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "appwrite": {
+    "stars": 58847,
+    "license": "BSD-3-Clause",
+    "updated_at": "2026-12-04"
+  },
+  "bruno": {
+    "stars": 48731,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "caddy": {
+    "stars": 79970,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "cal-com": {
+    "stars": 50585,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "continue": {
+    "stars": 36621,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "coolify": {
+    "stars": 67715,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "cyberchef": {
+    "stars": 36660,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "dbeaver": {
+    "stars": 52622,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "devtoys": {
+    "stars": 32357,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "dify": {
+    "stars": 162422,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "dokploy": {
+    "stars": 38891,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "excalidraw": {
+    "stars": 136899,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "ghostty": {
+    "stars": 64855,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "hoppscotch": {
+    "stars": 81041,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "it-tools": {
+    "stars": 41429,
+    "license": "GPL-3.0",
+    "updated_at": "2026-12-04"
+  },
+  "jan": {
+    "stars": 46409,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "laravel-go": {
+    "stars": 1463,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "localsend": {
+    "stars": 102217,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "logseq": {
+    "stars": 45786,
+    "license": "AGPL-3.0",
+    "updated_at": "2026-12-04"
+  },
+  "lucide": {
+    "stars": 26279,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "matomo": {
+    "stars": 22090,
+    "license": "GPL-3.0",
+    "updated_at": "2026-12-04"
+  },
+  "n8n": {
+    "stars": 213114,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "ollama": {
+    "stars": 189120,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "open-webui": {
+    "stars": 160232,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "orkas": {
+    "stars": 7693,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "penpot": {
+    "stars": 63148,
+    "license": "MPL-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "plane": {
+    "stars": 63736,
+    "license": "AGPL-3.0",
+    "updated_at": "2026-12-04"
+  },
+  "plausible": {
+    "stars": 30005,
+    "license": "AGPL-3.0",
+    "updated_at": "2026-12-04"
+  },
+  "pocketbase": {
+    "stars": 61638,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "portainer": {
+    "stars": 38964,
+    "license": "Zlib",
+    "updated_at": "2026-12-04"
+  },
+  "posthog": {
+    "stars": 41364,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "squoosh": {
+    "stars": 26265,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "stirling-pdf": {
+    "stars": 98120,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "supabase": {
+    "stars": 115863,
+    "license": "Apache-2.0",
+    "updated_at": "2026-12-04"
+  },
+  "tldraw": {
+    "stars": 51724,
+    "license": "",
+    "updated_at": "2026-12-04"
+  },
+  "traefik": {
+    "stars": 65959,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "umami": {
+    "stars": 40592,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "uptime-kuma": {
+    "stars": 95201,
+    "license": "MIT",
+    "updated_at": "2026-12-04"
+  },
+  "zed": {
+    "stars": 96383,
+    "license": "",
+    "updated_at": "2026-12-04"
+  }
 }
