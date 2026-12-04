@@ -136,6 +136,19 @@
       <p class="text-base font-bold text-slate-900 dark:text-white">No alternatives match your filter</p>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Clear the search box above to see all {{.Alternative.Name}} alternatives.</p>
     </div>
+
+    {{if .Alternative.Comparisons}}
+    <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Head-to-Head Comparisons</h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {{range .Alternative.Comparisons}}
+        <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          {{.Title}} &rarr;
+        </a>
+        {{end}}
+      </div>
+    </div>
+    {{end}}
   </section>
 </div>
 {{end}}

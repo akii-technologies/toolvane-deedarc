@@ -34,7 +34,10 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/tool/toolsaid-typing/index.html
+          test -s dist/compare/bruno-vs-hoppscotch/index.html
           test -s dist/search-index.json
+          test -s dist/api/tools.json
+          test -s dist/llms.txt
           test -s dist/sitemap.xml
           test -s dist/robots.txt
           test -s dist/d14b7ea84424455a8f006e42eb6e6dec.txt

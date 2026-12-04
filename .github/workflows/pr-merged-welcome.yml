@@ -1,0 +1,88 @@
+name: PR Merged Welcome Bot
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  welcome:
+    if: github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post live listing & badge instructions for new tool PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          node << 'EOF'
+          const repo = process.env.REPO;
+          const prNumber = process.env.PR_NUMBER;
+          const author = process.env.PR_AUTHOR;
+          const token = process.env.GH_TOKEN;
+
+          const headers = {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "User-Agent": "ToolVane-WelcomeBot/1.0",
+          };
+
+          async function run() {
+            const filesRes = await fetch(`https://api.github.com/repos/${repo}/pulls/${prNumber}/files?per_page=100`, {
+              headers,
+            });
+            if (!filesRes.ok) {
+              throw new Error(`Failed to fetch PR files: HTTP ${filesRes.status}`);
+            }
+
+            const files = await filesRes.json();
+            const addedSlugs = [];
+            for (const f of files) {
+              if (f.status !== "added") continue;
+              const m = String(f.filename || "").match(/^data\/tools\/([a-z0-9-]+)\.json$/);
+              if (m) addedSlugs.push(m[1]);
+            }
+
+            if (addedSlugs.length === 0) {
+              console.log("No newly added tool JSON files in this PR. Skipping comment.");
+              return;
+            }
+
+            const liveLines = addedSlugs
+              .map((slug) => `- https://vane.toolsaid.com/tool/${slug}/`)
+              .join("\n");
+
+            const body = [
+              `Thanks for contributing @${author}! 🎉`,
+              "",
+              addedSlugs.length === 1
+                ? "Your tool is now merged and deploying to ToolVane:"
+                : "Your tools are now merged and deploying to ToolVane:",
+              liveLines,
+              "",
+              "### Get a Verified Checkmark ✓",
+              "Want the green **Verified** badge on your ToolVane listing? Copy the **Dark**, **Light**, or **Auto** SVG badge code directly from your listing page above and embed it on your website or GitHub README — our daily check detects your backlink automatically!",
+            ].join("\n");
+
+            const commentRes = await fetch(`https://api.github.com/repos/${repo}/issues/${prNumber}/comments`, {
+              method: "POST",
+              headers: { ...headers, "Content-Type": "application/json" },
+              body: JSON.stringify({ body }),
+            });
+            if (!commentRes.ok) {
+              const errText = await commentRes.text();
+              throw new Error(`Failed to post welcome comment: HTTP ${commentRes.status} ${errText}`);
+            }
+            console.log(`Posted welcome comment on PR #${prNumber} for ${addedSlugs.join(", ")}`);
+          }
+
+          run().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF

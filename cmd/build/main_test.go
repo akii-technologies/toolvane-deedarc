@@ -43,7 +43,10 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "category", "developer-tools", "index.html"),
 		filepath.Join(outDir, "alternatives", "postman", "index.html"),
 		filepath.Join(outDir, "alternatives", "notion", "index.html"),
+		filepath.Join(outDir, "compare", "bruno-vs-hoppscotch", "index.html"),
 		filepath.Join(outDir, "search-index.json"),
+		filepath.Join(outDir, "api", "tools.json"),
+		filepath.Join(outDir, "llms.txt"),
 		filepath.Join(outDir, "sitemap.xml"),
 		filepath.Join(outDir, "rss.xml"),
 		filepath.Join(outDir, "manifest.webmanifest"),
@@ -107,7 +110,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if err := xml.Unmarshal(sitemapBytes, &urlSet); err != nil {
 		t.Fatalf("invalid sitemap.xml: %v", err)
 	}
-	if len(urlSet.URLs) != 1+stats.CategoriesCount+stats.AlternativesCount+stats.ToolsCount {
+	if len(urlSet.URLs) != 1+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -163,6 +166,40 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	}
 	if !strings.Contains(string(brunoHTMLBytes), "48.7k") {
 		t.Errorf("tool/bruno/index.html missing formatted GitHub stars count")
+	}
+
+	// Verify comparison page renders side-by-side matrix and FAQPage JSON-LD
+	cmpHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "compare", "bruno-vs-hoppscotch", "index.html"))
+	if err != nil {
+		t.Fatalf("read compare/bruno-vs-hoppscotch/index.html: %v", err)
+	}
+	cmpHTML := string(cmpHTMLBytes)
+	for _, want := range []string{`Bruno`, `Hoppscotch`, `"FAQPage"`, `"BreadcrumbList"`} {
+		if !strings.Contains(cmpHTML, want) {
+			t.Errorf("compare page missing %q", want)
+		}
+	}
+
+	// Verify llms.txt and api/tools.json outputs
+	llmsBytes, err := os.ReadFile(filepath.Join(outDir, "llms.txt"))
+	if err != nil {
+		t.Fatalf("read llms.txt: %v", err)
+	}
+	llmsText := string(llmsBytes)
+	if !strings.Contains(llmsText, "# ToolVane") || !strings.Contains(llmsText, "/api/tools.json") {
+		t.Errorf("llms.txt missing expected heading or API endpoint")
+	}
+
+	apiBytes, err := os.ReadFile(filepath.Join(outDir, "api", "tools.json"))
+	if err != nil {
+		t.Fatalf("read api/tools.json: %v", err)
+	}
+	var apiCatalog APICatalog
+	if err := json.Unmarshal(apiBytes, &apiCatalog); err != nil {
+		t.Fatalf("invalid api/tools.json: %v", err)
+	}
+	if apiCatalog.TotalTools != stats.ToolsCount || len(apiCatalog.Tools) != stats.ToolsCount {
+		t.Fatalf("api/tools.json tool count mismatch: total=%d len=%d want=%d", apiCatalog.TotalTools, len(apiCatalog.Tools), stats.ToolsCount)
 	}
 
 	// Verify rss.xml parses cleanly.

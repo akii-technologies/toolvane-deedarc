@@ -138,11 +138,27 @@
     return ok;
   }
 
-  function showCopiedFeedback(btn) {
+  function copyToClipboard(text, onSuccess) {
+    if (!text) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(
+        function () {
+          if (typeof onSuccess === "function") onSuccess();
+        },
+        function () {
+          if (fallbackCopy(text) && typeof onSuccess === "function") onSuccess();
+        }
+      );
+    } else if (fallbackCopy(text) && typeof onSuccess === "function") {
+      onSuccess();
+    }
+  }
+
+  function showCopiedFeedback(btn, tempText) {
     var label = btn.querySelector("[data-copy-label]") || btn;
     var original = btn.getAttribute("data-original-label") || label.textContent;
     btn.setAttribute("data-original-label", original);
-    label.textContent = "Copied!";
+    label.textContent = tempText || "Copied!";
     btn.classList.add("ring-2", "ring-emerald-500");
 
     if (btn._copyTimer) {
@@ -167,24 +183,38 @@
           text = target ? target.textContent : "";
         }
         text = (text || "").trim();
-        if (!text) return;
-
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(text).then(
-            function () {
-              showCopiedFeedback(btn);
-            },
-            function () {
-              if (fallbackCopy(text)) {
-                showCopiedFeedback(btn);
-              }
-            }
-          );
-        } else if (fallbackCopy(text)) {
-          showCopiedFeedback(btn);
-        }
+        copyToClipboard(text, function () {
+          showCopiedFeedback(btn, "Copied!");
+        });
       });
     });
+  }
+
+  var catalogCache = null;
+  var catalogPromise = null;
+  function fetchSearchCatalog() {
+    if (catalogCache) return Promise.resolve(catalogCache);
+    if (catalogPromise) return catalogPromise;
+    if (typeof window.fetch !== "function") return Promise.resolve([]);
+
+    catalogPromise = fetch("/search-index.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error("Failed to load search index");
+        return res.json();
+      })
+      .then(function (entries) {
+        if (!Array.isArray(entries)) return [];
+        catalogCache = entries.map(function (entry) {
+          entry._search = buildSearchHaystack(entry);
+          return entry;
+        });
+        return catalogCache;
+      })
+      .catch(function () {
+        catalogPromise = null;
+        return [];
+      });
+    return catalogPromise;
   }
 
   function escapeHtml(str) {
@@ -377,7 +407,14 @@
     var clearBtn = document.getElementById("search-clear");
     var pricingFilter = document.getElementById("pricing-filter");
     var ossFilter = document.getElementById("oss-filter");
+    var verifiedFilter = document.getElementById("verified-filter");
     var savedFilter = document.getElementById("saved-filter");
+    var shelfBanner = document.getElementById("shelf-banner");
+    var shelfBannerTitle = document.getElementById("shelf-banner-title");
+    var shelfBannerDesc = document.getElementById("shelf-banner-desc");
+    var shareShelfBtn = document.getElementById("share-shelf-btn");
+    var importShelfBtn = document.getElementById("import-shelf-btn");
+    var clearShelfBtn = document.getElementById("clear-shelf-btn");
     var sortSelect = document.getElementById("sort-select");
     var categoryButtons = document.querySelectorAll("button[data-category]");
     var featuredSection = document.getElementById("featured-section");
@@ -423,6 +460,8 @@
         pricing: card.getAttribute("data-pricing") || "",
         open_source: card.getAttribute("data-oss") === "true",
         featured: card.getAttribute("data-featured") === "1",
+        verified: card.getAttribute("data-verified") === "true",
+        stars: parseInt(card.getAttribute("data-stars") || "0", 10) || 0,
         initials: name.slice(0, 2).toUpperCase(),
         avatar_gradient: "from-indigo-600 to-cyan-500",
         domain: domainEl ? (domainEl.textContent || "").trim() : "",
@@ -437,7 +476,9 @@
       category: "all",
       pricing: "all",
       oss: false,
+      verified: false,
       saved: false,
+      shelf: [],
       sort: "newest",
       page: 1,
     };
@@ -463,12 +504,26 @@
       if (params.get("oss") === "1" || params.get("oss") === "true") {
         state.oss = true;
       }
+      if (params.get("verified") === "1" || params.get("verified") === "true") {
+        state.verified = true;
+      }
       if (params.get("saved") === "1" || params.get("saved") === "true") {
         state.saved = true;
       }
+      if (params.has("shelf")) {
+        var rawShelf = (params.get("shelf") || "").split(",");
+        var seenShelf = new Set();
+        rawShelf.forEach(function (part) {
+          var s = part.trim().toLowerCase();
+          if (s && /^[a-z0-9-]+$/.test(s) && !seenShelf.has(s) && state.shelf.length < 50) {
+            seenShelf.add(s);
+            state.shelf.push(s);
+          }
+        });
+      }
       if (params.has("sort")) {
         var sortParam = (params.get("sort") || "").trim();
-        if (sortParam === "newest" || sortParam === "featured" || sortParam === "name") {
+        if (sortParam === "newest" || sortParam === "featured" || sortParam === "stars" || sortParam === "name") {
           state.sort = sortParam;
           if (sortSelect) sortSelect.value = sortParam;
         }
@@ -487,33 +542,22 @@
         state.category === "all" &&
         state.pricing === "all" &&
         !state.oss &&
+        !state.verified &&
         !state.saved &&
+        state.shelf.length === 0 &&
         state.sort === "newest"
       );
     }
 
     // Hydrate full catalog search index asynchronously
-    if (typeof window.fetch === "function") {
-      fetch("/search-index.json")
-        .then(function (res) {
-          if (!res.ok) throw new Error("Failed to load search index");
-          return res.json();
-        })
-        .then(function (entries) {
-          if (!Array.isArray(entries) || !entries.length) return;
-          catalog = entries.map(function (entry) {
-            entry._search = buildSearchHaystack(entry);
-            return entry;
-          });
-          totalCatalogCount = catalog.length;
-          if (!isDefaultView()) {
-            applyFilters(false);
-          }
-        })
-        .catch(function () {
-          // Graceful fallback to DOM-seeded catalog
-        });
-    }
+    fetchSearchCatalog().then(function (entries) {
+      if (!entries.length) return;
+      catalog = entries;
+      totalCatalogCount = catalog.length;
+      if (!isDefaultView()) {
+        applyFilters(false);
+      }
+    });
 
     function syncCategoryButtons() {
       categoryButtons.forEach(function (btn) {
@@ -634,6 +678,74 @@
       }
     }
 
+    function syncVerifiedButton() {
+      if (!verifiedFilter) return;
+      verifiedFilter.setAttribute("aria-pressed", state.verified ? "true" : "false");
+      if (state.verified) {
+        verifiedFilter.classList.add(
+          "bg-sky-600",
+          "text-white",
+          "border-sky-600",
+          "dark:bg-sky-500",
+          "dark:border-sky-500"
+        );
+        verifiedFilter.classList.remove(
+          "bg-white",
+          "text-slate-700",
+          "border-slate-200",
+          "dark:bg-slate-900",
+          "dark:text-slate-300",
+          "dark:border-slate-700"
+        );
+      } else {
+        verifiedFilter.classList.remove(
+          "bg-sky-600",
+          "text-white",
+          "border-sky-600",
+          "dark:bg-sky-500",
+          "dark:border-sky-500"
+        );
+        verifiedFilter.classList.add(
+          "bg-white",
+          "text-slate-700",
+          "border-slate-200",
+          "dark:bg-slate-900",
+          "dark:text-slate-300",
+          "dark:border-slate-700"
+        );
+      }
+    }
+
+    function syncShelfBanner() {
+      if (!shelfBanner) return;
+      var savedSlugs = loadSavedSlugs();
+      var isShared = state.shelf.length > 0;
+      var isOwnSaved = state.saved;
+      if (!isShared && !isOwnSaved) {
+        shelfBanner.classList.add("hidden");
+        return;
+      }
+
+      shelfBanner.classList.remove("hidden");
+      if (isShared) {
+        if (shelfBannerTitle) shelfBannerTitle.textContent = "Shared Tool Shelf (" + state.shelf.length + " tools)";
+        if (shelfBannerDesc) shelfBannerDesc.textContent = "Viewing a curated collection shared via link.";
+        if (importShelfBtn) importShelfBtn.classList.remove("hidden");
+        if (shareShelfBtn) shareShelfBtn.classList.add("hidden");
+      } else {
+        var count = savedSlugs.size;
+        if (shelfBannerTitle) shelfBannerTitle.textContent = "My Saved Shelf (" + count + " " + (count === 1 ? "tool" : "tools") + ")";
+        if (shelfBannerDesc) {
+          shelfBannerDesc.textContent =
+            count > 0
+              ? "Share a link to your curated shelf with friends or teammates."
+              : "Bookmark any tool card using the Save icon to build a shareable shelf.";
+        }
+        if (importShelfBtn) importShelfBtn.classList.add("hidden");
+        if (shareShelfBtn) shareShelfBtn.classList.toggle("hidden", count === 0);
+      }
+    }
+
     function renderClientPagination(totalItems, totalPages, currentPage) {
       if (!paginationNav) return;
       if (totalItems === 0 || totalPages <= 1) {
@@ -713,7 +825,9 @@
       if (state.category && state.category !== "all") params.set("category", state.category);
       if (state.pricing && state.pricing !== "all") params.set("pricing", state.pricing);
       if (state.oss) params.set("oss", "1");
+      if (state.verified) params.set("verified", "1");
       if (state.saved) params.set("saved", "1");
+      if (state.shelf.length > 0) params.set("shelf", state.shelf.join(","));
       if (state.sort && state.sort !== "newest") params.set("sort", state.sort);
       if (!isDefaultView() && state.page > 1) params.set("page", String(state.page));
 
@@ -724,7 +838,13 @@
 
     function applyFilters(updateUrl) {
       var hasActiveFilter =
-        Boolean(state.q) || state.category !== "all" || state.pricing !== "all" || state.oss || state.saved;
+        Boolean(state.q) ||
+        state.category !== "all" ||
+        state.pricing !== "all" ||
+        state.oss ||
+        state.verified ||
+        state.saved ||
+        state.shelf.length > 0;
 
       if (isDefaultView()) {
         grid.innerHTML = initialGridHTML;
@@ -739,13 +859,16 @@
         }
         syncCategoryButtons();
         syncOssButton();
+        syncVerifiedButton();
         syncSavedButton();
+        syncShelfBanner();
         syncSavedUI();
         if (updateUrl) syncUrl();
         return;
       }
 
       var savedSlugs = state.saved ? loadSavedSlugs() : null;
+      var shelfSet = state.shelf.length > 0 ? new Set(state.shelf) : null;
       var tokens = state.q
         .toLowerCase()
         .split(/\s+/)
@@ -755,7 +878,9 @@
         if (state.category !== "all" && entry.category_slug !== state.category) return false;
         if (state.pricing !== "all" && entry.pricing !== state.pricing) return false;
         if (state.oss && !entry.open_source) return false;
+        if (state.verified && !entry.verified) return false;
         if (state.saved && (!savedSlugs || !savedSlugs.has(entry.slug))) return false;
+        if (shelfSet && !shelfSet.has(entry.slug)) return false;
         if (tokens.length > 0) {
           var haystack = entry._search || buildSearchHaystack(entry);
           for (var i = 0; i < tokens.length; i++) {
@@ -773,6 +898,11 @@
           if (Boolean(a.featured) !== Boolean(b.featured)) {
             return b.featured ? 1 : -1;
           }
+        }
+        if (state.sort === "stars") {
+          var sa = Number(a.stars) || 0;
+          var sb = Number(b.stars) || 0;
+          if (sa !== sb) return sb - sa;
         }
         if ((a.submitted_at || "") !== (b.submitted_at || "")) {
           return (b.submitted_at || "").localeCompare(a.submitted_at || "");
@@ -827,7 +957,9 @@
       renderClientPagination(totalMatches, totalPages, state.page);
       syncCategoryButtons();
       syncOssButton();
+      syncVerifiedButton();
       syncSavedButton();
+      syncShelfBanner();
       syncSavedUI();
 
       if (updateUrl) {
@@ -840,7 +972,9 @@
       state.category = "all";
       state.pricing = "all";
       state.oss = false;
+      state.verified = false;
       state.saved = false;
+      state.shelf = [];
       state.sort = "newest";
       state.page = 1;
       if (searchInput) searchInput.value = "";
@@ -893,9 +1027,61 @@
       });
     }
 
+    if (verifiedFilter) {
+      verifiedFilter.addEventListener("click", function () {
+        state.verified = !state.verified;
+        state.page = 1;
+        applyFilters(true);
+      });
+    }
+
     if (savedFilter) {
       savedFilter.addEventListener("click", function () {
         state.saved = !state.saved;
+        state.shelf = [];
+        state.page = 1;
+        applyFilters(true);
+      });
+    }
+
+    if (shareShelfBtn) {
+      shareShelfBtn.addEventListener("click", function () {
+        var slugs = Array.from(loadSavedSlugs());
+        if (!slugs.length) return;
+        var shareUrl = window.location.origin + "/?shelf=" + encodeURIComponent(slugs.join(","));
+        copyToClipboard(shareUrl, function () {
+          var label = shareShelfBtn.querySelector("[data-share-label]") || shareShelfBtn;
+          var orig = shareShelfBtn.getAttribute("data-orig-label") || label.textContent;
+          shareShelfBtn.setAttribute("data-orig-label", orig);
+          label.textContent = "Link Copied!";
+          if (shareShelfBtn._timer) clearTimeout(shareShelfBtn._timer);
+          shareShelfBtn._timer = setTimeout(function () {
+            label.textContent = orig;
+          }, 2000);
+        });
+      });
+    }
+
+    if (importShelfBtn) {
+      importShelfBtn.addEventListener("click", function () {
+        if (!state.shelf.length) return;
+        var saved = loadSavedSlugs();
+        state.shelf.forEach(function (slug) {
+          saved.add(slug);
+        });
+        persistSavedSlugs(saved);
+        state.shelf = [];
+        state.saved = true;
+        state.page = 1;
+        syncSavedUI();
+        applyFilters(true);
+      });
+    }
+
+    if (clearShelfBtn) {
+      clearShelfBtn.addEventListener("click", function () {
+        state.saved = false;
+        state.shelf = [];
         state.page = 1;
         applyFilters(true);
       });
@@ -904,6 +1090,8 @@
     initSavedShelf(function () {
       if (state.saved) {
         applyFilters(false);
+      } else {
+        syncShelfBanner();
       }
     });
 
@@ -921,6 +1109,8 @@
 
     document.addEventListener("keydown", function (event) {
       if (!searchInput) return;
+      var cmdkModal = document.getElementById("cmdk-modal");
+      if (cmdkModal && !cmdkModal.classList.contains("hidden")) return;
       var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
       var isEditable =
         tag === "input" ||
@@ -1117,6 +1307,190 @@
     applyTheme("dark");
   }
 
+  // Global Ctrl+K / Cmd+K Quick Search Command Palette
+  function initCommandPalette() {
+    var modal = document.getElementById("cmdk-modal");
+    var backdrop = document.getElementById("cmdk-backdrop");
+    var openBtn = document.getElementById("cmdk-open-btn");
+    var closeBtn = document.getElementById("cmdk-close-btn");
+    var input = document.getElementById("cmdk-input");
+    var resultsEl = document.getElementById("cmdk-results");
+    if (!modal || !input || !resultsEl) return;
+
+    var activeIdx = 0;
+    var lastTrigger = null;
+
+    var quickActions = [
+      { title: "All Tools Directory", subtitle: "Browse all curated tools", url: "/" },
+      { title: "Open Source Tools", subtitle: "Filter OSS tools", url: "/?oss=1" },
+      { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
+      { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },
+      { title: "My Saved Shelf", subtitle: "View bookmarked tools", url: "/?saved=1" },
+    ];
+
+    function setActive(index) {
+      var links = Array.prototype.slice.call(resultsEl.querySelectorAll("a[data-cmdk-item]"));
+      if (!links.length) {
+        activeIdx = -1;
+        return;
+      }
+      if (index < 0) index = links.length - 1;
+      if (index >= links.length) index = 0;
+      activeIdx = index;
+
+      links.forEach(function (el, i) {
+        var isActive = i === activeIdx;
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+        el.classList.toggle("bg-indigo-50", isActive);
+        el.classList.toggle("dark:bg-indigo-500/15", isActive);
+        if (isActive && typeof el.scrollIntoView === "function") {
+          el.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    function renderResults(entries, query) {
+      var tokens = (query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var html = "";
+
+      if (!tokens.length) {
+        html += '<p class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Actions</p>';
+        quickActions.forEach(function (act) {
+          html +=
+            '<a data-cmdk-item href="' +
+            escapeHtml(act.url) +
+            '" class="flex items-center justify-between rounded-xl px-3 py-2 text-sm transition hover:bg-indigo-50 dark:hover:bg-indigo-500/15">' +
+            '<span class="font-semibold text-slate-900 dark:text-white">' +
+            escapeHtml(act.title) +
+            "</span>" +
+            '<span class="text-xs text-slate-500 dark:text-slate-400">' +
+            escapeHtml(act.subtitle) +
+            "</span></a>";
+        });
+      }
+
+      var matches = (entries || []).filter(function (entry) {
+        if (!tokens.length) return true;
+        var hay = entry._search || buildSearchHaystack(entry);
+        for (var i = 0; i < tokens.length; i++) {
+          if (hay.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
+      });
+
+      var limit = tokens.length ? 8 : 5;
+      var shown = matches.slice(0, limit);
+      if (shown.length) {
+        html +=
+          '<p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">' +
+          (tokens.length ? "Matching Tools" : "Popular Tools") +
+          "</p>";
+        shown.forEach(function (entry) {
+          var verifiedTick = entry.verified
+            ? '<span class="ml-1 text-emerald-500" title="Verified">&#10003;</span>'
+            : "";
+          var starsBadge =
+            entry.stars && entry.stars_formatted
+              ? '<span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">&#9733; ' +
+                escapeHtml(entry.stars_formatted) +
+                "</span>"
+              : "";
+          html +=
+            '<a data-cmdk-item href="' +
+            escapeHtml(safeRelPath(entry.path)) +
+            '" class="flex items-center justify-between gap-3 rounded-xl px-3 py-2 transition hover:bg-indigo-50 dark:hover:bg-indigo-500/15">' +
+            '<div class="min-w-0">' +
+            '<p class="truncate text-sm font-bold text-slate-900 dark:text-white">' +
+            escapeHtml(entry.name) +
+            verifiedTick +
+            "</p>" +
+            '<p class="truncate text-xs text-slate-500 dark:text-slate-400">' +
+            escapeHtml(entry.category) +
+            " &middot; " +
+            escapeHtml(entry.pricing) +
+            "</p></div>" +
+            '<div class="flex shrink-0 items-center gap-1.5">' +
+            starsBadge +
+            '<span class="text-xs font-semibold text-slate-400">&rarr;</span>' +
+            "</div></a>";
+        });
+      } else if (tokens.length) {
+        html +=
+          '<p class="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">No tools found matching &ldquo;' +
+          escapeHtml(query) +
+          "&rdquo;</p>";
+      }
+
+      resultsEl.innerHTML = html;
+      setActive(0);
+    }
+
+    function openModal() {
+      lastTrigger = document.activeElement;
+      modal.classList.remove("hidden");
+      input.value = "";
+      renderResults(catalogCache || [], "");
+      input.focus();
+      fetchSearchCatalog().then(function (entries) {
+        if (!modal.classList.contains("hidden")) {
+          renderResults(entries, input.value);
+        }
+      });
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    }
+
+    if (openBtn) {
+      openBtn.addEventListener("click", openModal);
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeModal);
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", closeModal);
+    }
+
+    input.addEventListener("input", function () {
+      renderResults(catalogCache || [], input.value);
+    });
+
+    input.addEventListener("keydown", function (event) {
+      var links = resultsEl.querySelectorAll("a[data-cmdk-item]");
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActive(activeIdx + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive(activeIdx - 1);
+      } else if (event.key === "Enter" && links.length && activeIdx >= 0 && links[activeIdx]) {
+        event.preventDefault();
+        links[activeIdx].click();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (modal.classList.contains("hidden")) {
+          openModal();
+        } else {
+          closeModal();
+        }
+      } else if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+        event.preventDefault();
+        closeModal();
+      }
+    });
+  }
+
   var booted = false;
   function boot() {
     if (booted) return;
@@ -1125,6 +1499,7 @@
     initMobileMenu();
     initCopyButtons();
     initBadgePicker();
+    initCommandPalette();
     initDirectoryFilter();
     if (!document.getElementById("tools-grid")) {
       initSavedShelf(null);
