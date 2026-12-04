@@ -1,0 +1,15 @@
+{
+  "name": "Laravel Go",
+  "slug": "laravel-go",
+  "url": "https://laravel.com/go/",
+  "tagline": "Laravel's developer experience meets the speed and concurrency of Go.",
+  "description": "Laravel Go brings Laravel's expressive developer experience to the Go ecosystem. Build full-stack applications with idiomatic Go, typed models, validation, routing, queues, durable workflows, mail, and Inertia built in—free and open source under the MIT license.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/laravel/go",
+  "tags": ["go", "golang", "framework", "laravel", "backend", "fullstack"],
+  "alternatives_to": ["Ruby on Rails", "Django"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

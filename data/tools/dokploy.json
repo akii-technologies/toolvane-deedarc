@@ -1,0 +1,15 @@
+{
+  "name": "Dokploy",
+  "slug": "dokploy",
+  "url": "https://dokploy.com",
+  "tagline": "Open-source self-hosted deployment platform for apps, Docker Compose, and databases.",
+  "description": "Deploy web applications, microservices, and managed databases on any VPS with automatic SSL, Git push deployments, Docker Compose support, real-time logs, and backup automation.",
+  "category": "DevOps",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/Dokploy/dokploy",
+  "tags": ["devops", "docker", "paas", "self-hosted", "deployment"],
+  "alternatives_to": ["Heroku", "Vercel"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

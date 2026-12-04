@@ -1,0 +1,15 @@
+{
+  "name": "Zed",
+  "slug": "zed",
+  "url": "https://zed.dev",
+  "tagline": "High-performance, multiplayer open-source code editor written in Rust.",
+  "description": "GPU-accelerated code editor built from the ground up in Rust for instant responsiveness, native collaboration, built-in terminal and LSP support, and flexible AI coding integrations.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/zed-industries/zed",
+  "tags": ["editor", "ide", "rust", "collaboration", "coding"],
+  "alternatives_to": ["VS Code", "Cursor"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

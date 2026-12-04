@@ -1,0 +1,15 @@
+{
+  "name": "Appwrite",
+  "slug": "appwrite",
+  "url": "https://appwrite.io",
+  "tagline": "Open-source backend platform with auth, databases, storage, and serverless functions.",
+  "description": "End-to-end backend-as-a-service for web, mobile, and Flutter developers offering authentication, real-time databases, file storage, messaging, and cloud functions you can self-host via Docker.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/appwrite/appwrite",
+  "tags": ["baas", "backend", "auth", "database", "self-hosted"],
+  "alternatives_to": ["Firebase"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

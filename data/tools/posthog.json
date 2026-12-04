@@ -1,0 +1,15 @@
+{
+  "name": "PostHog",
+  "slug": "posthog",
+  "url": "https://posthog.com",
+  "tagline": "Open-source product analytics, session replay, feature flags, and A/B testing suite.",
+  "description": "All-in-one developer platform for product analytics, funnels, session recordings, feature flags, experiments, error tracking, and user surveys with generous free tiers and self-hosting.",
+  "category": "Analytics",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/PostHog/posthog",
+  "tags": ["analytics", "feature-flags", "session-replay", "ab-testing", "product"],
+  "alternatives_to": ["Google Analytics", "Mixpanel"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

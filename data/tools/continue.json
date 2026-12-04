@@ -1,0 +1,15 @@
+{
+  "name": "Continue",
+  "slug": "continue",
+  "url": "https://www.continue.dev",
+  "tagline": "Open-source AI code assistant for VS Code and JetBrains supporting any LLM.",
+  "description": "Connect local Ollama models or any cloud LLM directly inside VS Code and JetBrains for autocomplete, inline edits, codebase chat, and customizable AI coding workflows with full privacy control.",
+  "category": "AI & ML",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/continuedev/continue",
+  "tags": ["ai", "coding", "vscode", "jetbrains", "llm"],
+  "alternatives_to": ["GitHub Copilot", "Cursor"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

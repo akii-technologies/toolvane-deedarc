@@ -1,0 +1,15 @@
+{
+  "name": "Stirling-PDF",
+  "slug": "stirling-pdf",
+  "url": "https://www.stirlingpdf.com",
+  "tagline": "Self-hosted all-in-one local web app for merging, splitting, OCR, and editing PDFs.",
+  "description": "Privacy-focused Docker-hosted PDF toolkit providing 50+ operations including merging, splitting, rotating, compressing, converting, signing, redacting, and OCR without uploading files to third-party clouds.",
+  "category": "Utilities",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/Stirling-Tools/Stirling-PDF",
+  "tags": ["pdf", "ocr", "self-hosted", "docker", "privacy"],
+  "alternatives_to": ["Adobe Acrobat", "Smallpdf"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

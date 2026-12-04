@@ -1,0 +1,15 @@
+{
+  "name": "n8n",
+  "slug": "n8n",
+  "url": "https://n8n.io",
+  "tagline": "Fair-code workflow automation platform with 400+ integrations and native AI nodes.",
+  "description": "Build visual automations and AI agent workflows with code-level flexibility, self-hosting support, webhooks, and hundreds of integrations across developer tools, APIs, and databases.",
+  "category": "Productivity",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/n8n-io/n8n",
+  "tags": ["automation", "workflows", "ai-agents", "self-hosted", "integrations"],
+  "alternatives_to": ["Zapier", "Make"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}
