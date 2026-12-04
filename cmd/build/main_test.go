@@ -355,6 +355,74 @@ func TestValidationRejectsInvalidInputs(t *testing.T) {
 			wantError: "duplicate url",
 		},
 		{
+			name: "duplicate url with www and query string",
+			files: map[string]string{
+				"tool-one.json": `{
+  "name": "Tool One",
+  "slug": "tool-one",
+  "url": "https://example.com/",
+  "tagline": "First tool.",
+  "description": "First tool description.",
+  "category": "Productivity",
+  "pricing": "Free",
+  "open_source": false,
+  "repo_url": "",
+  "tags": ["dev"],
+  "featured": false,
+  "submitted_at": "2026-12-03"
+}`,
+				"tool-two.json": `{
+  "name": "Tool Two",
+  "slug": "tool-two",
+  "url": "https://www.example.com/?source=ref",
+  "tagline": "Duplicate URL with www and query.",
+  "description": "Duplicate URL test.",
+  "category": "Productivity",
+  "pricing": "Free",
+  "open_source": false,
+  "repo_url": "",
+  "tags": ["dev"],
+  "featured": false,
+  "submitted_at": "2026-12-03"
+}`,
+			},
+			wantError: "duplicate url",
+		},
+		{
+			name: "duplicate repo_url across files",
+			files: map[string]string{
+				"tool-one.json": `{
+  "name": "Tool One",
+  "slug": "tool-one",
+  "url": "https://app-one.example.com",
+  "tagline": "First OSS tool.",
+  "description": "First OSS description.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/example/app",
+  "tags": ["oss"],
+  "featured": false,
+  "submitted_at": "2026-12-03"
+}`,
+				"tool-two.json": `{
+  "name": "Tool Two",
+  "slug": "tool-two",
+  "url": "https://app-two.example.com",
+  "tagline": "Duplicate repo_url with .git suffix.",
+  "description": "Duplicate repo_url test.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/example/app.git",
+  "tags": ["oss"],
+  "featured": false,
+  "submitted_at": "2026-12-03"
+}`,
+			},
+			wantError: "duplicate repo_url",
+		},
+		{
 			name: "invalid pricing value",
 			files: map[string]string{
 				"sample-tool.json": `{

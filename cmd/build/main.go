@@ -800,6 +800,7 @@ func loadAndValidateTools(dataDir, baseURL string) ([]Tool, []Category, error) {
 	tools := make([]Tool, 0, len(entries))
 	seenSlugs := make(map[string]string)
 	seenURLs := make(map[string]string)
+	seenRepoURLs := make(map[string]string)
 	categoryNamesBySlug := make(map[string]string)
 
 	for _, entry := range entries {
@@ -838,6 +839,15 @@ func loadAndValidateTools(dataDir, baseURL string) ([]Tool, []Category, error) {
 			continue
 		}
 		seenURLs[normURL] = name
+
+		if tool.RepoURL != "" {
+			normRepo := normalizeComparableRepoURL(tool.RepoURL)
+			if prevFile, exists := seenRepoURLs[normRepo]; exists {
+				validationErrs = append(validationErrs, fmt.Sprintf("%s: duplicate repo_url %q (already used in %s)", name, tool.RepoURL, prevFile))
+				continue
+			}
+			seenRepoURLs[normRepo] = name
+		}
 
 		if prevCat, exists := categoryNamesBySlug[tool.CategorySlug]; exists && prevCat != tool.Category {
 			validationErrs = append(validationErrs, fmt.Sprintf("%s: category %q collides on slug %q with existing category %q", name, tool.Category, tool.CategorySlug, prevCat))
@@ -1071,10 +1081,19 @@ func normalizeComparableURL(raw string) string {
 		return strings.ToLower(strings.TrimRight(strings.TrimSpace(raw), "/"))
 	}
 	u.Scheme = strings.ToLower(u.Scheme)
-	u.Host = strings.ToLower(u.Host)
+	u.Host = strings.TrimPrefix(strings.ToLower(u.Host), "www.")
 	u.Path = strings.TrimRight(u.Path, "/")
+	u.RawQuery = ""
 	u.Fragment = ""
 	return u.String()
+}
+
+func normalizeComparableRepoURL(raw string) string {
+	norm := normalizeComparableURL(raw)
+	if strings.HasSuffix(strings.ToLower(norm), ".git") {
+		norm = strings.TrimRight(norm[:len(norm)-4], "/")
+	}
+	return norm
 }
 
 func validateHTTPURL(raw string) error {
