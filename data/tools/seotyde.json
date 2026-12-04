@@ -1,0 +1,16 @@
+{
+  "name": "SEOTyde",
+  "slug": "seotyde",
+  "url": "https://toolsaid.com/extensions/seotyde",
+  "tagline": "Instant on-page SEO audit for Chrome & Firefox — 100% local.",
+  "description": "A privacy-first browser extension for Chrome and Firefox that audits any page's on-page SEO instantly—scoring metadata, headings, Google and social previews, broken links, speed, readability, and competitor comparisons. Everything runs 100% locally in your browser with zero data sent to external servers.",
+  "category": "Analytics",
+  "pricing": "Free",
+  "open_source": false,
+  "repo_url": "",
+  "tags": ["seo", "extension", "chrome", "firefox", "audit", "privacy"],
+  "alternatives_to": ["Detailed SEO", "SEOquake", "Ahrefs SEO Toolbar"],
+  "featured": false,
+  "logo": "https://toolsaid.com/static/img/seotyde-icon.png",
+  "submitted_at": "2026-12-04"
+}
