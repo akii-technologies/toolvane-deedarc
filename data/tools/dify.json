@@ -1,0 +1,15 @@
+{
+  "name": "Dify",
+  "slug": "dify",
+  "url": "https://dify.ai",
+  "tagline": "Open-source LLM app development platform with visual AI workflows and RAG pipelines.",
+  "description": "Build production AI agents, retrieval-augmented generation (RAG) knowledge bases, and multi-model workflows visually with built-in prompt observability, API publishing, and Docker self-hosting.",
+  "category": "AI & ML",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/langgenius/dify",
+  "tags": ["ai", "llm", "workflows", "rag", "ai-agents"],
+  "alternatives_to": ["Zapier", "Make"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

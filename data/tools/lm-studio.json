@@ -1,0 +1,15 @@
+{
+  "name": "LM Studio",
+  "slug": "lm-studio",
+  "url": "https://lmstudio.ai",
+  "tagline": "Discover, download, and run local LLMs on your desktop with a clean offline GUI.",
+  "description": "Desktop application for running GGUF and MLX open-weight language models locally on macOS, Windows, and Linux with an OpenAI-compatible local server, model discovery, and zero cloud data sharing.",
+  "category": "AI & ML",
+  "pricing": "Free",
+  "open_source": false,
+  "repo_url": "",
+  "tags": ["ai", "llm", "local-first", "desktop", "privacy"],
+  "alternatives_to": ["ChatGPT"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

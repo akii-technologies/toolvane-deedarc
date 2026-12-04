@@ -1,0 +1,15 @@
+{
+  "name": "LocalSend",
+  "slug": "localsend",
+  "url": "https://localsend.org",
+  "tagline": "Free, open-source cross-platform file sharing over local Wi-Fi—no internet required.",
+  "description": "Send files, photos, and text securely between Windows, macOS, Linux, Android, and iOS devices over your local network using end-to-end encrypted HTTPS without cloud servers or accounts.",
+  "category": "Utilities",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/localsend/localsend",
+  "tags": ["file-sharing", "cross-platform", "privacy", "local-first", "utility"],
+  "alternatives_to": ["AirDrop"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

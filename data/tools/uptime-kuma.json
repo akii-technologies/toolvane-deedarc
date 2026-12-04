@@ -1,0 +1,15 @@
+{
+  "name": "Uptime Kuma",
+  "slug": "uptime-kuma",
+  "url": "https://uptime.kuma.pet",
+  "tagline": "Fancy self-hosted uptime monitoring tool with status pages and 90+ alert channels.",
+  "description": "Monitor HTTP(S), TCP, ping, DNS, and Docker container availability in real time with sleek public status pages, SSL certificate expiry alerts, and notifications via Telegram, Slack, Discord, and email.",
+  "category": "DevOps",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/louislam/uptime-kuma",
+  "tags": ["monitoring", "uptime", "status-page", "self-hosted", "devops"],
+  "alternatives_to": ["Datadog", "Pingdom"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Plane",
+  "slug": "plane",
+  "url": "https://plane.so",
+  "tagline": "Open-source project management tool for tracking issues, sprints, and product roadmaps.",
+  "description": "Modern self-hostable workspace for software teams combining issue tracking, sprint cycles, modules, pages, and analytics as a fast open-source alternative to Jira and Linear.",
+  "category": "Productivity",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/makeplane/plane",
+  "tags": ["project-management", "issues", "agile", "self-hosted", "productivity"],
+  "alternatives_to": ["Jira", "Linear"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

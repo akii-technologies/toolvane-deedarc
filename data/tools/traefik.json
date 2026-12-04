@@ -1,0 +1,15 @@
+{
+  "name": "Traefik",
+  "slug": "traefik",
+  "url": "https://traefik.io",
+  "tagline": "Cloud-native open-source reverse proxy and edge router with automatic HTTPS.",
+  "description": "Modern HTTP reverse proxy and load balancer that auto-discovers Docker, Kubernetes, and Swarm services dynamically with automatic Let's Encrypt TLS certificates and a live dashboard.",
+  "category": "DevOps",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/traefik/traefik",
+  "tags": ["proxy", "docker", "kubernetes", "https", "devops"],
+  "alternatives_to": ["Nginx"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

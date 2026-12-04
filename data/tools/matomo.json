@@ -1,0 +1,15 @@
+{
+  "name": "Matomo",
+  "slug": "matomo",
+  "url": "https://matomo.org",
+  "tagline": "Privacy-focused open-source web analytics platform with 100% data ownership.",
+  "description": "Comprehensive self-hosted analytics suite offering visitor insights, conversion funnels, heatmaps, tag manager, and GDPR-ready cookieless tracking without handing user data to ad networks.",
+  "category": "Analytics",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/matomo-org/matomo",
+  "tags": ["analytics", "privacy", "gdpr", "self-hosted", "seo"],
+  "alternatives_to": ["Google Analytics"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

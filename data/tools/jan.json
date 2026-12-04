@@ -1,0 +1,15 @@
+{
+  "name": "Jan",
+  "slug": "jan",
+  "url": "https://jan.ai",
+  "tagline": "Open-source ChatGPT alternative that runs 100% offline on your computer.",
+  "description": "Privacy-first desktop AI workspace built to run open-source LLMs locally or connect to remote APIs, storing all conversations, models, and extensions cleanly on your local filesystem.",
+  "category": "AI & ML",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/menloresearch/jan",
+  "tags": ["ai", "llm", "offline", "local-first", "chat"],
+  "alternatives_to": ["ChatGPT"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

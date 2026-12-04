@@ -1,0 +1,15 @@
+{
+  "name": "Cal.com",
+  "slug": "cal-com",
+  "url": "https://cal.com",
+  "tagline": "Open-source scheduling infrastructure for individuals, teams, and developer platforms.",
+  "description": "Customizable booking links, round-robin team scheduling, calendar sync, webhooks, and embeddable widgets you can use in the cloud or self-host with full ownership of your scheduling data.",
+  "category": "Productivity",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/calcom/cal.com",
+  "tags": ["scheduling", "calendar", "booking", "self-hosted", "productivity"],
+  "alternatives_to": ["Calendly"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

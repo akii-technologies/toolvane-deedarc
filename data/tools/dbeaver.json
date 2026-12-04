@@ -1,0 +1,15 @@
+{
+  "name": "DBeaver",
+  "slug": "dbeaver",
+  "url": "https://dbeaver.io",
+  "tagline": "Free universal open-source SQL client and database manager for 100+ databases.",
+  "description": "Cross-platform desktop database GUI supporting PostgreSQL, MySQL, SQLite, MariaDB, ClickHouse, and more with ER diagrams, smart SQL autocomplete, data export, and SSH tunneling.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/dbeaver/dbeaver",
+  "tags": ["database", "sql", "postgres", "mysql", "desktop"],
+  "alternatives_to": ["DataGrip", "TablePlus"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

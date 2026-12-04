@@ -1,0 +1,15 @@
+{
+  "name": "Portainer",
+  "slug": "portainer",
+  "url": "https://www.portainer.io",
+  "tagline": "Lightweight container management UI for Docker, Docker Swarm, and Kubernetes.",
+  "description": "Deploy, inspect, and troubleshoot containers, Compose stacks, volumes, and networks through an intuitive web interface designed for homelabs, DevOps teams, and self-hosters.",
+  "category": "DevOps",
+  "pricing": "Freemium",
+  "open_source": true,
+  "repo_url": "https://github.com/portainer/portainer",
+  "tags": ["docker", "containers", "kubernetes", "devops", "self-hosted"],
+  "alternatives_to": ["Docker Desktop"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

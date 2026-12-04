@@ -1,0 +1,15 @@
+{
+  "name": "Ghostty",
+  "slug": "ghostty",
+  "url": "https://ghostty.org",
+  "tagline": "Fast, feature-rich, native cross-platform terminal emulator built in Zig.",
+  "description": "GPU-accelerated open-source terminal emulator focusing on native platform UI, blazing rendering performance, standards compliance, built-in splits and tabs, and zero-config sensible defaults.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/ghostty-org/ghostty",
+  "tags": ["terminal", "cli", "zig", "gpu", "developer"],
+  "alternatives_to": ["iTerm2"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Photopea",
+  "slug": "photopea",
+  "url": "https://www.photopea.com",
+  "tagline": "Free browser-based photo and vector editor supporting PSD, AI, XD, Sketch, and Figma files.",
+  "description": "Full-featured online raster and vector graphics editor running locally in your browser with layers, masks, smart objects, RAW support, and direct Photoshop PSD compatibility—no installation required.",
+  "category": "Design",
+  "pricing": "Freemium",
+  "open_source": false,
+  "repo_url": "",
+  "tags": ["design", "photo-editor", "psd", "graphics", "browser"],
+  "alternatives_to": ["Adobe Photoshop"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}

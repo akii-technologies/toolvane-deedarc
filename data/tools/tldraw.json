@@ -1,0 +1,15 @@
+{
+  "name": "tldraw",
+  "slug": "tldraw",
+  "url": "https://www.tldraw.com",
+  "tagline": "Fast, infinite multiplayer whiteboard and embeddable canvas SDK for the web.",
+  "description": "Minimalist collaborative drawing and diagramming canvas built for speed with crisp shapes, freehand ink, real-time sharing, and an open-source React SDK for embedding whiteboards in apps.",
+  "category": "Design",
+  "pricing": "Free",
+  "open_source": true,
+  "repo_url": "https://github.com/tldraw/tldraw",
+  "tags": ["whiteboard", "diagramming", "canvas", "collaboration", "design"],
+  "alternatives_to": ["Miro", "Figma"],
+  "featured": false,
+  "submitted_at": "2026-12-04"
+}
