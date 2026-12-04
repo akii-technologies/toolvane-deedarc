@@ -1,0 +1,8 @@
+{
+  "name": "Self-Hosted DevOps Starter Stack",
+  "slug": "self-hosted-starter",
+  "badge": "DevOps",
+  "tagline": "Deploy apps, manage Docker, automate HTTPS, and monitor uptime on your own VPS.",
+  "description": "A battle-tested open-source self-hosting stack that replaces expensive PaaS and monitoring subscriptions with full infrastructure ownership.",
+  "tools": ["coolify", "dokploy", "caddy", "traefik", "uptime-kuma", "portainer"]
+}

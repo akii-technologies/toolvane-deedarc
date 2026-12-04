@@ -1,0 +1,8 @@
+{
+  "name": "Indie Hacker $0 Launch Stack",
+  "slug": "indie-hacker-free-stack",
+  "badge": "Startup",
+  "tagline": "Ship, track analytics, schedule users, and audit SEO without monthly SaaS burn.",
+  "description": "Free and open-source building blocks for solo founders launching web products with backend, analytics, scheduling, project tracking, and SEO audits.",
+  "tools": ["supabase", "pocketbase", "plausible", "umami", "cal-com", "plane", "seotyde"]
+}

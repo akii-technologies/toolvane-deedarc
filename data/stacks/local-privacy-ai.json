@@ -1,0 +1,8 @@
+{
+  "name": "Local & Privacy-First AI Stack",
+  "slug": "local-privacy-ai",
+  "badge": "AI & ML",
+  "tagline": "Run open-weight LLMs, private chats, AI coding assistants, and RAG pipelines locally.",
+  "description": "Keep prompts, codebases, and documents on your own hardware with this complete offline-capable AI stack.",
+  "tools": ["ollama", "open-webui", "lm-studio", "jan", "continue", "dify"]
+}

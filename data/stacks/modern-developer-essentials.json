@@ -1,0 +1,8 @@
+{
+  "name": "Modern Full-Stack Developer Essentials",
+  "slug": "modern-developer-essentials",
+  "badge": "Dev Tools",
+  "tagline": "Blazing-fast editors, native terminal, Git-friendly API clients, SQL GUI, and daily utilities.",
+  "description": "High-performance local tools engineered for speed, keyboard workflows, and frictionless full-stack software development.",
+  "tools": ["zed", "ghostty", "bruno", "hoppscotch", "dbeaver", "laravel-go", "devtoys", "localsend"]
+}

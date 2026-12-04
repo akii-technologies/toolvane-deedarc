@@ -410,6 +410,37 @@
     </div>
   </section>
 
+  <!-- Curated Tool Stacks Strip -->
+  {{if .Stacks}}
+  <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Curated Tool Stacks</h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Hand-picked bundles you can save to My Shelf in one click.</p>
+      </div>
+      <a href="/stacks/" class="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">View all stacks &rarr;</a>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {{range .Stacks}}
+      <a href="{{.Path}}" class="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 transition hover:border-indigo-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-indigo-500/50">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            {{if .Badge}}
+            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">{{.Badge}}</span>
+            {{else}}
+            <span></span>
+            {{end}}
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{.Count}} tools</span>
+          </div>
+          <h3 class="mt-2 text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">{{.Name}}</h3>
+          <p class="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">{{.Tagline}}</p>
+        </div>
+      </a>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
   <!-- Popular Alternatives Strip (Programmatic SEO) -->
   {{if .Alternatives}}
   <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">

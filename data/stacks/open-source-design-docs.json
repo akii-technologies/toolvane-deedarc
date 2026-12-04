@@ -1,0 +1,8 @@
+{
+  "name": "Open-Source Design & Knowledge Stack",
+  "slug": "open-source-design-docs",
+  "badge": "Design",
+  "tagline": "UI design, infinite whiteboards, PSD editing, icons, and local-first docs without lock-in.",
+  "description": "Replace proprietary creative and note-taking suites with fast, privacy-respecting design and documentation tools.",
+  "tools": ["penpot", "excalidraw", "tldraw", "photopea", "affine", "obsidian", "lucide"]
+}

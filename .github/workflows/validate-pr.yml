@@ -35,6 +35,8 @@ jobs:
           test -s dist/index.html
           test -s dist/tool/toolsaid-typing/index.html
           test -s dist/compare/bruno-vs-hoppscotch/index.html
+          test -s dist/stacks/index.html
+          test -s dist/stacks/self-hosted-starter/index.html
           test -s dist/search-index.json
           test -s dist/api/tools.json
           test -s dist/llms.txt
@@ -42,6 +44,7 @@ jobs:
           test -s dist/robots.txt
           test -s dist/d14b7ea84424455a8f006e42eb6e6dec.txt
           test -s dist/_headers
+          test -s dist/static/styles.css
           test -s dist/static/app.js
           test -s dist/static/badge.svg
           test -s dist/static/badge-light.svg

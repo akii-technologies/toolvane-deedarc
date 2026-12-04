@@ -182,13 +182,29 @@ type APICatalog struct {
 
 // SiteConfig holds global site metadata shared across templates.
 type SiteConfig struct {
-	Name         string
-	Tagline      string
-	Description  string
-	BaseURL      string
-	RepoURL      string
-	AssetVersion string
-	Year         int
+	Name          string
+	Tagline       string
+	Description   string
+	BaseURL       string
+	RepoURL       string
+	AssetVersion  string
+	StylesVersion string
+	Year          int
+}
+
+// Stack represents a curated tool collection from data/stacks/<slug>.json.
+type Stack struct {
+	Name        string   `json:"name"`
+	Slug        string   `json:"slug"`
+	Badge       string   `json:"badge"`
+	Tagline     string   `json:"tagline"`
+	Description string   `json:"description"`
+	Tools       []string `json:"tools"`
+
+	Path          string `json:"-"`
+	CanonicalURL  string `json:"-"`
+	Count         int    `json:"-"`
+	ResolvedTools []Tool `json:"-"`
 }
 
 // PageMeta holds per-page SEO metadata.
@@ -236,9 +252,31 @@ type IndexPageData struct {
 	Categories      []Category
 	Alternatives    []AlternativeGroup
 	Comparisons     []Comparison
+	Stacks          []Stack
 	Pagination      Pagination
 	TotalCount      int
 	OpenSourceCount int
+}
+
+// StacksIndexPageData feeds templates/stacks.html + base.html.
+type StacksIndexPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
+	Stacks     []Stack
+	Categories []Category
+}
+
+// StackPageData feeds templates/stack.html + base.html.
+type StackPageData struct {
+	Site          SiteConfig
+	Meta          PageMeta
+	JSONLD        template.HTML
+	Stack         Stack
+	Stacks        []Stack
+	Categories    []Category
+	ShareShelfURL string
+	SlugCSV       string
 }
 
 // AlternativePageData feeds templates/alternative.html + base.html.
@@ -336,6 +374,7 @@ type buildConfig struct {
 	DataDir      string
 	StatsPath    string
 	VerifiedPath string
+	StacksDir    string
 	TemplatesDir string
 	StaticDir    string
 	OutDir       string
@@ -351,6 +390,8 @@ type pageTemplates struct {
 	Category    *template.Template
 	Alternative *template.Template
 	Compare     *template.Template
+	StacksIndex *template.Template
+	Stack       *template.Template
 	NotFound    *template.Template
 }
 
@@ -360,6 +401,7 @@ type buildStats struct {
 	CategoriesCount   int
 	AlternativesCount int
 	ComparisonsCount  int
+	StacksCount       int
 	Elapsed           time.Duration
 }
 
@@ -377,6 +419,7 @@ func main() {
 	flag.StringVar(&cfg.DataDir, "data", "data/tools", "Directory containing tool JSON files")
 	flag.StringVar(&cfg.StatsPath, "stats", "data/github-stats.json", "Optional JSON file with cached GitHub star counts")
 	flag.StringVar(&cfg.VerifiedPath, "verified", "data/verified-badges.json", "Optional JSON file with verified backlink statuses")
+	flag.StringVar(&cfg.StacksDir, "stacks", "data/stacks", "Optional directory containing curated stack JSON files")
 	flag.StringVar(&cfg.TemplatesDir, "templates", "templates", "Directory containing HTML templates")
 	flag.StringVar(&cfg.StaticDir, "static", "static", "Directory containing static assets")
 	flag.StringVar(&cfg.OutDir, "out", "dist", "Output directory for generated static site")
@@ -394,13 +437,13 @@ func main() {
 	}
 
 	if cfg.ValidateOnly {
-		fmt.Printf("Validation succeeded: %d tools (%d featured) across %d categories (%d alternative guides, %d comparisons) in %dms\n",
-			stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.Elapsed.Milliseconds())
+		fmt.Printf("Validation succeeded: %d tools (%d featured) across %d categories (%d alternative guides, %d comparisons, %d stacks) in %dms\n",
+			stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, stats.Elapsed.Milliseconds())
 		return
 	}
 
-	fmt.Printf("ToolVane build complete: %d tools (%d featured), %d categories, %d alternative pages, %d comparisons -> %s (%dms)\n",
-		stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, cfg.OutDir, stats.Elapsed.Milliseconds())
+	fmt.Printf("ToolVane build complete: %d tools (%d featured), %d categories, %d alternative pages, %d comparisons, %d stacks -> %s (%dms)\n",
+		stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, cfg.OutDir, stats.Elapsed.Milliseconds())
 }
 
 func runBuild(cfg buildConfig) (buildStats, error) {
@@ -437,6 +480,11 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 
 	comparisons := buildComparisons(alternatives, tools, cfg.BaseURL)
 
+	stacks, err := loadAndValidateStacks(cfg.StacksDir, cfg.BaseURL, tools)
+	if err != nil {
+		return stats, err
+	}
+
 	featuredTools := make([]Tool, 0)
 	openSourceCount := 0
 	for _, t := range tools {
@@ -453,6 +501,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	stats.CategoriesCount = len(categories)
 	stats.AlternativesCount = len(alternatives)
 	stats.ComparisonsCount = len(comparisons)
+	stats.StacksCount = len(stacks)
 
 	if cfg.ValidateOnly {
 		stats.Elapsed = time.Since(start)
@@ -473,13 +522,14 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	}
 
 	site := SiteConfig{
-		Name:         "ToolVane",
-		Tagline:      "Git-Based Open-Source Tool Directory",
-		Description:  "Discover curated free, open-source, and privacy-first developer tools submitted via GitHub Pull Requests.",
-		BaseURL:      cfg.BaseURL,
-		RepoURL:      cfg.RepoURL,
-		AssetVersion: computeFileVersion(filepath.Join(cfg.StaticDir, "app.js")),
-		Year:         time.Now().UTC().Year(),
+		Name:          "ToolVane",
+		Tagline:       "Git-Based Open-Source Tool Directory",
+		Description:   "Discover curated free, open-source, and privacy-first developer tools submitted via GitHub Pull Requests.",
+		BaseURL:       cfg.BaseURL,
+		RepoURL:       cfg.RepoURL,
+		AssetVersion:  computeFileVersion(filepath.Join(cfg.StaticDir, "app.js")),
+		StylesVersion: computeFileVersion(filepath.Join(cfg.StaticDir, "styles.css")),
+		Year:          time.Now().UTC().Year(),
 	}
 
 	defaultRobots := "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
@@ -549,6 +599,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 			Categories:      categories,
 			Alternatives:    alternatives,
 			Comparisons:     featuredComparisons,
+			Stacks:          stacks,
 			Pagination:      pagination,
 			TotalCount:      len(tools),
 			OpenSourceCount: openSourceCount,
@@ -683,6 +734,62 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		}
 	}
 
+	// Render curated stacks index and detail pages: dist/stacks/index.html and dist/stacks/<slug>/index.html
+	if len(stacks) > 0 {
+		stacksIndexJSONLD, err := buildStacksIndexJSONLD(site, stacks)
+		if err != nil {
+			return stats, fmt.Errorf("build JSON-LD for stacks index: %w", err)
+		}
+		stacksIndexData := StacksIndexPageData{
+			Site: site,
+			Meta: PageMeta{
+				Title:        fmt.Sprintf("Curated Developer Tool Stacks (%d Collections) | ToolVane", len(stacks)),
+				Description:  "Hand-picked open-source and free tool stacks for self-hosting, local AI, indie hacking, design, and full-stack development.",
+				CanonicalURL: site.BaseURL + "/stacks/",
+				OGType:       "website",
+				OGImage:      ogImageURL,
+				OGImageAlt:   "Curated Tool Stacks on ToolVane",
+				Robots:       defaultRobots,
+			},
+			JSONLD:     stacksIndexJSONLD,
+			Stacks:     stacks,
+			Categories: categories,
+		}
+		if err := renderPage(tmpls.StacksIndex, filepath.Join(cfg.OutDir, "stacks", "index.html"), stacksIndexData); err != nil {
+			return stats, err
+		}
+
+		for _, s := range stacks {
+			stackJSONLD, err := buildStackJSONLD(site, s)
+			if err != nil {
+				return stats, fmt.Errorf("build JSON-LD for stack %s: %w", s.Slug, err)
+			}
+			slugCSV := strings.Join(s.Tools, ",")
+			stackData := StackPageData{
+				Site: site,
+				Meta: PageMeta{
+					Title:        fmt.Sprintf("%s (%d Tools) | ToolVane", s.Name, s.Count),
+					Description:  s.Description,
+					CanonicalURL: s.CanonicalURL,
+					OGType:       "website",
+					OGImage:      ogImageURL,
+					OGImageAlt:   fmt.Sprintf("%s on ToolVane", s.Name),
+					Robots:       defaultRobots,
+				},
+				JSONLD:        stackJSONLD,
+				Stack:         s,
+				Stacks:        stacks,
+				Categories:    categories,
+				ShareShelfURL: "/?shelf=" + slugCSV,
+				SlugCSV:       slugCSV,
+			}
+			outFile := filepath.Join(cfg.OutDir, "stacks", s.Slug, "index.html")
+			if err := renderPage(tmpls.Stack, outFile, stackData); err != nil {
+				return stats, err
+			}
+		}
+	}
+
 	// Render styled 404 page: dist/404.html
 	notFoundData := NotFoundPageData{
 		Site: site,
@@ -712,12 +819,12 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	}
 
 	// Write dist/llms.txt
-	if err := writeLLMsTxt(filepath.Join(cfg.OutDir, "llms.txt"), site, tools, categories, alternatives, comparisons); err != nil {
+	if err := writeLLMsTxt(filepath.Join(cfg.OutDir, "llms.txt"), site, tools, categories, alternatives, comparisons, stacks); err != nil {
 		return stats, err
 	}
 
 	// Write dist/sitemap.xml
-	if err := writeSitemap(filepath.Join(cfg.OutDir, "sitemap.xml"), site.BaseURL, tools, categories, alternatives, comparisons); err != nil {
+	if err := writeSitemap(filepath.Join(cfg.OutDir, "sitemap.xml"), site.BaseURL, tools, categories, alternatives, comparisons, stacks); err != nil {
 		return stats, err
 	}
 
@@ -1185,6 +1292,16 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 		return pt, fmt.Errorf("parse compare template: %w", err)
 	}
 
+	pt.StacksIndex, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "stacks.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse stacks template: %w", err)
+	}
+
+	pt.Stack, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "stack.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse stack template: %w", err)
+	}
+
 	pt.NotFound, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "404.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse 404 template: %w", err)
@@ -1564,6 +1681,194 @@ func buildCompareJSONLD(site SiteConfig, cmp Comparison) (template.HTML, error) 
 	return buildJSONLDScript(graph)
 }
 
+func loadAndValidateStacks(stacksDir, baseURL string, tools []Tool) ([]Stack, error) {
+	if strings.TrimSpace(stacksDir) == "" {
+		return nil, nil
+	}
+	entries, err := os.ReadDir(stacksDir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("read stacks directory %q: %w", stacksDir, err)
+	}
+
+	toolMap := make(map[string]Tool, len(tools))
+	for _, t := range tools {
+		toolMap[t.Slug] = t
+	}
+
+	var stackErrs []string
+	seenSlugs := make(map[string]string)
+	stacks := make([]Stack, 0, len(entries))
+
+	for _, entry := range entries {
+		name := entry.Name()
+		fullPath := filepath.Join(stacksDir, name)
+		if entry.IsDir() || name == ".gitkeep" {
+			continue
+		}
+		if filepath.Ext(name) != ".json" {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: expected a .json file", name))
+			continue
+		}
+
+		raw, err := os.ReadFile(fullPath)
+		if err != nil {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: read error: %v", name, err))
+			continue
+		}
+
+		var s Stack
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&s); err != nil {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: invalid JSON: %v", name, err))
+			continue
+		}
+		if err := dec.Decode(&struct{}{}); err != io.EOF {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: unexpected trailing JSON data", name))
+			continue
+		}
+
+		s.Name = strings.TrimSpace(s.Name)
+		s.Slug = strings.TrimSpace(s.Slug)
+		s.Badge = strings.TrimSpace(s.Badge)
+		s.Tagline = strings.TrimSpace(s.Tagline)
+		s.Description = strings.TrimSpace(s.Description)
+
+		expectedSlug := strings.TrimSuffix(name, ".json")
+		if nLen := utf8.RuneCountInString(s.Name); nLen < 1 || nLen > 80 {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: name must be 1-80 chars", name))
+		}
+		if !slugRegex.MatchString(s.Slug) || s.Slug != expectedSlug {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: slug %q must match filename and kebab-case rules", name, s.Slug))
+		} else if prev, dup := seenSlugs[s.Slug]; dup {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: duplicate slug %q (used in %s)", name, s.Slug, prev))
+		} else {
+			seenSlugs[s.Slug] = name
+		}
+		if tLen := utf8.RuneCountInString(s.Tagline); tLen < 1 || tLen > 160 {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: tagline must be 1-160 chars", name))
+		}
+		if dLen := utf8.RuneCountInString(s.Description); dLen < 1 || dLen > 600 {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: description must be 1-600 chars", name))
+		}
+
+		if len(s.Tools) < 2 || len(s.Tools) > 12 {
+			stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: tools must contain between 2 and 12 items", name))
+		} else {
+			seenTools := make(map[string]bool)
+			cleaned := make([]string, 0, len(s.Tools))
+			resolved := make([]Tool, 0, len(s.Tools))
+			for _, ref := range s.Tools {
+				slug := strings.TrimSpace(ref)
+				if slug == "" || seenTools[slug] {
+					stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: invalid or duplicate tool slug %q", name, ref))
+					continue
+				}
+				seenTools[slug] = true
+				t, ok := toolMap[slug]
+				if !ok {
+					stackErrs = append(stackErrs, fmt.Sprintf("stacks/%s: references unknown tool slug %q", name, slug))
+					continue
+				}
+				cleaned = append(cleaned, slug)
+				resolved = append(resolved, t)
+			}
+			s.Tools = cleaned
+			s.ResolvedTools = resolved
+			s.Count = len(resolved)
+		}
+
+		s.Path = "/stacks/" + s.Slug + "/"
+		s.CanonicalURL = baseURL + s.Path
+		stacks = append(stacks, s)
+	}
+
+	if len(stackErrs) > 0 {
+		return nil, errors.New(strings.Join(stackErrs, "\n"))
+	}
+
+	sort.Slice(stacks, func(i, j int) bool {
+		return strings.ToLower(stacks[i].Name) < strings.ToLower(stacks[j].Name)
+	})
+	return stacks, nil
+}
+
+func buildStacksIndexJSONLD(site SiteConfig, stacks []Stack) (template.HTML, error) {
+	itemList := make([]map[string]any, 0, len(stacks))
+	for i, s := range stacks {
+		itemList = append(itemList, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     s.Name,
+			"url":      s.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Stacks", "item": site.BaseURL + "/stacks/"},
+				},
+			},
+			{
+				"@type":       "CollectionPage",
+				"name":        "Curated Tool Stacks | ToolVane",
+				"description": "Hand-picked collections of free and open-source tools on ToolVane.",
+				"url":         site.BaseURL + "/stacks/",
+				"mainEntity": map[string]any{
+					"@type":           "ItemList",
+					"numberOfItems":   len(stacks),
+					"itemListElement": itemList,
+				},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildStackJSONLD(site SiteConfig, s Stack) (template.HTML, error) {
+	itemList := make([]map[string]any, 0, len(s.ResolvedTools))
+	for i, t := range s.ResolvedTools {
+		itemList = append(itemList, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     t.Name,
+			"url":      t.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Stacks", "item": site.BaseURL + "/stacks/"},
+					{"@type": "ListItem", "position": 3, "name": s.Name, "item": s.CanonicalURL},
+				},
+			},
+			{
+				"@type":       "CollectionPage",
+				"name":        s.Name,
+				"description": s.Description,
+				"url":         s.CanonicalURL,
+				"mainEntity": map[string]any{
+					"@type":           "ItemList",
+					"numberOfItems":   len(s.ResolvedTools),
+					"itemListElement": itemList,
+				},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
 func buildAlternativeJSONLD(site SiteConfig, alt AlternativeGroup) (template.HTML, error) {
 	itemList := make([]map[string]any, 0, len(alt.Tools))
 	for i, t := range alt.Tools {
@@ -1893,7 +2198,7 @@ func writeAPICatalog(outPath string, site SiteConfig, tools []Tool, categories [
 	return nil
 }
 
-func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison) error {
+func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack) error {
 	var b strings.Builder
 	b.WriteString("# " + site.Name + "\n\n")
 	b.WriteString("> " + site.Description + "\n\n")
@@ -1906,6 +2211,13 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	b.WriteString("## Categories\n\n")
 	for _, c := range categories {
 		fmt.Fprintf(&b, "- [%s](%s): %d tools — %s\n", c.Name, c.CanonicalURL, c.Count, c.Description)
+	}
+
+	if len(stacks) > 0 {
+		b.WriteString("\n## Curated Stacks\n\n")
+		for _, s := range stacks {
+			fmt.Fprintf(&b, "- [%s](%s): %d tools — %s\n", s.Name, s.CanonicalURL, s.Count, s.Tagline)
+		}
 	}
 
 	if len(alternatives) > 0 {
@@ -1940,9 +2252,13 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	return nil
 }
 
-func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison) error {
+func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack) error {
 	latestDate := ""
-	urls := make([]SitemapURL, 0, 1+len(categories)+len(alternatives)+len(comparisons)+len(tools))
+	stackURLs := 0
+	if len(stacks) > 0 {
+		stackURLs = 1 + len(stacks)
+	}
+	urls := make([]SitemapURL, 0, 1+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tools))
 
 	for _, t := range tools {
 		if t.SubmittedAt > latestDate {
@@ -2004,6 +2320,23 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 			ChangeFreq: "weekly",
 			Priority:   "0.75",
 		})
+	}
+
+	if len(stacks) > 0 {
+		urls = append(urls, SitemapURL{
+			Loc:        baseURL + "/stacks/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.85",
+		})
+		for _, s := range stacks {
+			urls = append(urls, SitemapURL{
+				Loc:        s.CanonicalURL,
+				LastMod:    latestDate,
+				ChangeFreq: "weekly",
+				Priority:   "0.8",
+			})
+		}
 	}
 
 	for _, t := range tools {

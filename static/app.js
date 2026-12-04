@@ -87,6 +87,37 @@
         onToggleCallback(saved);
       }
     });
+
+    document.addEventListener("click", function (event) {
+      var stackBtn = event.target && event.target.closest ? event.target.closest("button[data-save-stack]") : null;
+      if (!stackBtn) return;
+      event.preventDefault();
+
+      var rawCSV = stackBtn.getAttribute("data-save-stack") || "";
+      var slugs = rawCSV
+        .split(",")
+        .map(function (s) {
+          return s.trim();
+        })
+        .filter(Boolean);
+      if (!slugs.length) return;
+
+      var saved = loadSavedSlugs();
+      slugs.forEach(function (slug) {
+        saved.add(slug);
+      });
+      persistSavedSlugs(saved);
+      syncSavedUI();
+
+      var label = stackBtn.querySelector("[data-stack-label]") || stackBtn;
+      var orig = stackBtn.getAttribute("data-orig-label") || label.textContent;
+      stackBtn.setAttribute("data-orig-label", orig);
+      label.textContent = "Saved " + slugs.length + " Tools!";
+      if (stackBtn._timer) clearTimeout(stackBtn._timer);
+      stackBtn._timer = setTimeout(function () {
+        label.textContent = orig;
+      }, 2200);
+    });
   }
 
   // Theme management
@@ -1322,6 +1353,7 @@
 
     var quickActions = [
       { title: "All Tools Directory", subtitle: "Browse all curated tools", url: "/" },
+      { title: "Curated Tool Stacks", subtitle: "Browse hand-picked tool bundles", url: "/stacks/" },
       { title: "Open Source Tools", subtitle: "Filter OSS tools", url: "/?oss=1" },
       { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
       { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },

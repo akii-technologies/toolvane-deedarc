@@ -17,6 +17,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		DataDir:      filepath.Join(rootDir, "data", "tools"),
 		StatsPath:    filepath.Join(rootDir, "data", "github-stats.json"),
 		VerifiedPath: filepath.Join(rootDir, "data", "verified-badges.json"),
+		StacksDir:    filepath.Join(rootDir, "data", "stacks"),
 		TemplatesDir: filepath.Join(rootDir, "templates"),
 		StaticDir:    filepath.Join(rootDir, "static"),
 		OutDir:       outDir,
@@ -44,6 +45,8 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "alternatives", "postman", "index.html"),
 		filepath.Join(outDir, "alternatives", "notion", "index.html"),
 		filepath.Join(outDir, "compare", "bruno-vs-hoppscotch", "index.html"),
+		filepath.Join(outDir, "stacks", "index.html"),
+		filepath.Join(outDir, "stacks", "self-hosted-starter", "index.html"),
 		filepath.Join(outDir, "search-index.json"),
 		filepath.Join(outDir, "api", "tools.json"),
 		filepath.Join(outDir, "llms.txt"),
@@ -53,6 +56,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "robots.txt"),
 		filepath.Join(outDir, defaultIndexNowKey+".txt"),
 		filepath.Join(outDir, "_headers"),
+		filepath.Join(outDir, "static", "styles.css"),
 		filepath.Join(outDir, "static", "app.js"),
 		filepath.Join(outDir, "static", "badge.svg"),
 		filepath.Join(outDir, "static", "badge-light.svg"),
@@ -110,7 +114,11 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if err := xml.Unmarshal(sitemapBytes, &urlSet); err != nil {
 		t.Fatalf("invalid sitemap.xml: %v", err)
 	}
-	if len(urlSet.URLs) != 1+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stats.ToolsCount {
+	stackURLs := 0
+	if stats.StacksCount > 0 {
+		stackURLs = 1 + stats.StacksCount
+	}
+	if len(urlSet.URLs) != 1+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -131,8 +139,26 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if !strings.Contains(indexHTML, `/static/app.js?v=`) {
 		t.Errorf("index.html missing cache-busted /static/app.js?v= script reference")
 	}
+	if !strings.Contains(indexHTML, `/static/styles.css?v=`) {
+		t.Errorf("index.html missing cache-busted /static/styles.css?v= stylesheet link")
+	}
+	if strings.Contains(indexHTML, `cdn.tailwindcss.com`) {
+		t.Errorf("index.html should not reference Tailwind Play CDN")
+	}
 	if !strings.Contains(indexHTML, `<link rel="next" href="https://toolvane.example.com/page/2/">`) {
 		t.Errorf("index.html missing rel=next pagination link")
+	}
+
+	// Verify curated stack page contains stack title, CollectionPage JSON-LD, and Save Stack button
+	stackHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "stacks", "self-hosted-starter", "index.html"))
+	if err != nil {
+		t.Fatalf("read stacks/self-hosted-starter/index.html: %v", err)
+	}
+	stackHTML := string(stackHTMLBytes)
+	for _, want := range []string{`Self-Hosted DevOps Starter Stack`, `"CollectionPage"`, `data-save-stack=`} {
+		if !strings.Contains(stackHTML, want) {
+			t.Errorf("stack page missing %q", want)
+		}
 	}
 
 	page2HTMLBytes, err := os.ReadFile(filepath.Join(outDir, "page", "2", "index.html"))
@@ -545,6 +571,7 @@ func TestVerifiedBadgeRendering(t *testing.T) {
 		DataDir:      filepath.Join(rootDir, "data", "tools"),
 		StatsPath:    filepath.Join(rootDir, "data", "github-stats.json"),
 		VerifiedPath: verifiedFile,
+		StacksDir:    filepath.Join(rootDir, "data", "stacks"),
 		TemplatesDir: filepath.Join(rootDir, "templates"),
 		StaticDir:    filepath.Join(rootDir, "static"),
 		OutDir:       outDir,

@@ -1,0 +1,145 @@
+{{define "content"}}
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+  <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500 sm:mb-6 dark:text-slate-400">
+    <a href="/" class="shrink-0 hover:text-indigo-600 dark:hover:text-indigo-400">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/stacks/" class="shrink-0 hover:text-indigo-600 dark:hover:text-indigo-400">Stacks</a>
+    <span aria-hidden="true">/</span>
+    <span class="min-w-0 truncate text-slate-900 dark:text-slate-200">{{.Stack.Name}}</span>
+  </nav>
+
+  <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div class="max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2">
+          {{if .Stack.Badge}}
+          <span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+            {{.Stack.Badge}}
+          </span>
+          {{end}}
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {{.Stack.Count}} Curated Tools
+          </span>
+        </div>
+
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          {{.Stack.Name}}
+        </h1>
+        <p class="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          {{.Stack.Description}}
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+        <button
+          type="button"
+          data-save-stack="{{.SlugCSV}}"
+          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-400"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span data-stack-label>Save All to My Shelf</span>
+        </button>
+        <a
+          href="{{.ShareShelfURL}}"
+          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          Open as Shareable Shelf &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="mt-6 sm:mt-8" aria-label="Tools in {{.Stack.Name}}">
+    <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+      {{range .Stack.ResolvedTools}}
+      <article class="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/50">
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              {{if .Logo}}
+              <img src="{{.Logo}}" alt="{{.Name}} logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy">
+              {{else}}
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
+                {{.Initials}}
+              </div>
+              {{end}}
+              <div class="min-w-0">
+                <h2 class="flex items-center gap-1 text-base font-bold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                  <a href="{{.Path}}" class="min-w-0 truncate after:absolute after:inset-0 focus:outline-none">
+                    {{.Name}}
+                  </a>
+                  {{if .Verified}}
+                  <svg class="relative z-10 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 20 20" fill="currentColor" aria-label="Verified" role="img">
+                    <title>Verified on ToolVane</title>
+                    <path fill-rule="evenodd" d="M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.883l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                  </svg>
+                  {{end}}
+                </h2>
+                <p class="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{{.Domain}}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex shrink-0 items-center gap-1">
+              {{if gt .Stars 0}}
+              <span title="GitHub Stars" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                &#9733; {{.StarsFormatted}}
+              </span>
+              {{else if .OpenSource}}
+              <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                OSS
+              </span>
+              {{end}}
+              <button type="button" data-save-slug="{{.Slug}}" aria-pressed="false" aria-label="Save {{.Name}} to My Shelf" title="Save to My Shelf" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-500 sm:h-8 sm:w-8 sm:rounded-lg dark:border-slate-700 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/10">
+                <svg data-save-icon class="h-4 w-4 sm:h-3.5 sm:w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+              </button>
+              <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" aria-label="Visit {{.Name}}" title="Visit {{.Name}}" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 sm:h-8 sm:w-8 sm:rounded-lg dark:border-slate-700 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400">
+                <svg class="h-4 w-4 sm:h-3.5 sm:w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z" clip-rule="evenodd"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {{.Tagline}}
+          </p>
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {{range .Tags}}
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">#{{.}}</span>
+            {{end}}
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800">
+          <a href="/category/{{.CategorySlug}}/" class="relative z-10 font-semibold text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400">
+            {{.Category}}
+          </a>
+          <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{.Pricing}}</span>
+        </div>
+      </article>
+      {{end}}
+    </div>
+  </section>
+
+  <!-- More Curated Stacks Switcher -->
+  {{$currentSlug := .Stack.Slug}}
+  <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">More Curated Stacks</h2>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {{range .Stacks}}
+      {{if ne .Slug $currentSlug}}
+      <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <span>{{.Name}}</span>
+        <span class="text-slate-400 dark:text-slate-500">({{.Count}})</span>
+      </a>
+      {{end}}
+      {{end}}
+    </div>
+  </section>
+</div>
+{{end}}
