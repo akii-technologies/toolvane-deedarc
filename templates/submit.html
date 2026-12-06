@@ -1,12 +1,12 @@
 {{define "content"}}
-<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+<div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
   <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500 sm:mb-6 dark:text-slate-400">
     <a href="/" class="hover:text-indigo-600 dark:hover:text-indigo-400">Home</a>
     <span aria-hidden="true">/</span>
     <span class="text-slate-900 dark:text-slate-200">Submit a Tool</span>
   </nav>
 
-  <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+  <header class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
     <span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
       Free Forever &middot; Git-Driven Submission
     </span>
@@ -20,39 +20,39 @@
 
   <div id="submit-builder" data-repo-url="{{.Site.RepoURL}}" data-base-url="{{.Site.BaseURL}}" class="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12">
     <!-- Submission Form -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="submit-form-heading">
+    <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="submit-form-heading">
       <h2 id="submit-form-heading" class="text-base font-extrabold text-slate-900 dark:text-white">Tool Details</h2>
       <form id="submit-form" class="mt-4 space-y-4" novalidate>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
+          <div class="min-w-0">
             <label for="sf-name" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Tool Name *</label>
-            <input id="sf-name" type="text" maxlength="80" placeholder="e.g. Bruno" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <input id="sf-name" type="text" maxlength="80" placeholder="e.g. Bruno" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="sf-slug" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Slug (kebab-case) *</label>
-            <input id="sf-slug" type="text" maxlength="80" placeholder="e.g. bruno" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <input id="sf-slug" type="text" maxlength="80" placeholder="e.g. bruno" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
           </div>
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label for="sf-url" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Website URL (https://) *</label>
-          <input id="sf-url" type="url" placeholder="https://example.com" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+          <input id="sf-url" type="url" placeholder="https://example.com" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label for="sf-tagline" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Tagline (max 160 chars) *</label>
-          <input id="sf-tagline" type="text" maxlength="160" placeholder="One clear sentence describing what your tool does." class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+          <input id="sf-tagline" type="text" maxlength="160" placeholder="One clear sentence describing what your tool does." class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
         </div>
 
-        <div>
+        <div class="min-w-0">
           <label for="sf-description" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Description (max 1000 chars) *</label>
-          <textarea id="sf-description" rows="3" maxlength="1000" placeholder="Explain key features, privacy benefits, and who it helps." class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"></textarea>
+          <textarea id="sf-description" rows="3" maxlength="1000" placeholder="Explain key features, privacy benefits, and who it helps." class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"></textarea>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
+          <div class="min-w-0">
             <label for="sf-category" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Category *</label>
-            <select id="sf-category" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <select id="sf-category" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
               {{range .Categories}}
               <option value="{{.Name}}">{{.Name}}</option>
               {{end}}
@@ -60,9 +60,9 @@
               <option value="Education">Education</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="sf-pricing" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Pricing *</label>
-            <select id="sf-pricing" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <select id="sf-pricing" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
               <option value="Open Source">Open Source</option>
               <option value="Free">Free</option>
               <option value="Freemium">Freemium</option>
@@ -72,33 +72,33 @@
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
-          <div class="flex items-end pb-1">
-            <label class="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+          <div class="min-w-0 flex items-end pb-1">
+            <label class="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
               <input id="sf-oss" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked>
               <span>Open Source Repository</span>
             </label>
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="sf-repo" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Repository URL (optional https://)</label>
-            <input id="sf-repo" type="url" placeholder="https://github.com/owner/repo" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <input id="sf-repo" type="url" placeholder="https://github.com/owner/repo" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
           </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
+          <div class="min-w-0">
             <label for="sf-tags" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Tags (1&ndash;6 comma-separated) *</label>
-            <input id="sf-tags" type="text" placeholder="cli, privacy, local-first" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <input id="sf-tags" type="text" placeholder="cli, privacy, local-first" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="sf-alts" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Alternatives To (optional, max 6)</label>
-            <input id="sf-alts" type="text" placeholder="Postman, Insomnia" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <input id="sf-alts" type="text" placeholder="Postman, Insomnia" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
           </div>
         </div>
 
-        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+        <div class="min-w-0 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
           <div class="flex items-start justify-between gap-3">
             <label class="inline-flex cursor-pointer items-start gap-2.5 text-sm font-bold text-slate-900 dark:text-white">
-              <input id="sf-verify" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+              <input id="sf-verify" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
               <span>
                 Instant Verification (Optional)
                 <span class="block text-xs font-normal text-slate-600 dark:text-slate-300">
@@ -110,10 +110,10 @@
 
           <div id="submit-verify-panel" class="hidden mt-4 space-y-3 border-t border-emerald-200/70 pt-4 dark:border-emerald-500/20">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Your listing URL: <code id="submit-tool-url" class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-emerald-700 dark:bg-slate-900 dark:text-emerald-300">{{.Site.BaseURL}}/tool/awesome-tool/</code>
+              <p class="min-w-0 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Your listing URL: <code id="submit-tool-url" class="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] break-all text-emerald-700 dark:bg-slate-900 dark:text-emerald-300">{{.Site.BaseURL}}/tool/awesome-tool/</code>
               </p>
-              <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Badge theme">
+              <div class="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-0.5 text-xs dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Badge theme">
                 <button type="button" data-submit-badge-theme="dark" aria-pressed="true" class="rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white">Dark</button>
                 <button type="button" data-submit-badge-theme="light" aria-pressed="false" class="rounded-lg px-2.5 py-1 font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300">Light</button>
                 <button type="button" data-submit-badge-theme="auto" aria-pressed="false" class="rounded-lg px-2.5 py-1 font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300">Auto</button>
@@ -121,27 +121,27 @@
             </div>
 
             <div class="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-950">
-              <img id="submit-badge-preview" src="/static/badge.svg" alt="Featured on ToolVane badge preview" width="220" height="50" class="h-[50px] w-[220px]">
+              <img id="submit-badge-preview" src="/static/badge.svg" alt="Featured on ToolVane badge preview" width="220" height="50" class="h-auto max-w-full">
             </div>
 
-            <div>
-              <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Markdown (GitHub README)</span>
                 <button type="button" data-copy-target="submit-badge-md" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                   <span data-copy-label>Copy MD</span>
                 </button>
               </div>
-              <pre id="submit-badge-md" class="mt-1.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"></pre>
+              <pre id="submit-badge-md" class="mt-1.5 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"></pre>
             </div>
 
-            <div>
-              <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">HTML (Website Footer)</span>
                 <button type="button" data-copy-target="submit-badge-html" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                   <span data-copy-label>Copy HTML</span>
                 </button>
               </div>
-              <pre id="submit-badge-html" class="mt-1.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"></pre>
+              <pre id="submit-badge-html" class="mt-1.5 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"></pre>
             </div>
 
             <p class="text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-300">
@@ -153,49 +153,49 @@
     </section>
 
     <!-- Live Preview & One-Click Submit Column -->
-    <aside class="space-y-5 lg:col-span-5">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2">
+    <aside class="min-w-0 space-y-5 lg:col-span-5">
+      <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Card Preview</h2>
           <span id="submit-status" class="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Fill required fields</span>
         </div>
 
-        <div id="submit-preview-card" class="mt-4"></div>
+        <div id="submit-preview-card" class="mt-4 min-w-0"></div>
 
         <div class="mt-5 space-y-2.5">
-          <a id="submit-issue-link" href="{{.Site.RepoURL}}/issues/new?template=submit-tool.yml" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-500 dark:bg-indigo-500">
+          <a id="submit-issue-link" href="{{.Site.RepoURL}}/issues/new?template=submit-tool.yml" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm transition hover:bg-indigo-500 dark:bg-indigo-500">
             Submit via Pre-Filled GitHub Issue &rarr;
           </a>
-          <a id="submit-pr-link" href="{{.Site.RepoURL}}/new/main" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <a id="submit-pr-link" href="{{.Site.RepoURL}}/new/main" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
             Open Direct PR on GitHub &rarr;
           </a>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Generated Tool JSON</h3>
           <button type="button" data-copy-target="submit-json-output" class="min-h-[32px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
             <span data-copy-label>Copy JSON</span>
           </button>
         </div>
-        <pre id="submit-json-output" class="mt-3 max-h-64 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"></pre>
+        <pre id="submit-json-output" class="mt-3 max-h-64 max-w-full overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"></pre>
       </div>
     </aside>
   </div>
 
-  <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+  <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
     <h2 class="text-base font-extrabold text-slate-900 dark:text-white">How Submission &amp; Verification Work</h2>
     <div class="mt-4 grid gap-4 sm:grid-cols-3 text-sm text-slate-600 dark:text-slate-300">
-      <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+      <div class="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
         <p class="font-bold text-slate-900 dark:text-white">1. Zero-Cost Listing</p>
         <p class="mt-1 text-xs leading-relaxed">Listing on ToolVane is 100% free. Both GitHub Issue Form submissions and direct JSON Pull Requests are validated automatically by Go CI.</p>
       </div>
-      <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+      <div class="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
         <p class="font-bold text-slate-900 dark:text-white">2. Auto GitHub Stars &amp; Health</p>
         <p class="mt-1 text-xs leading-relaxed">Include an open-source GitHub repository URL to get automatic weekly star counts, SPDX license detection, and Active repo badges.</p>
       </div>
-      <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+      <div class="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
         <p class="font-bold text-slate-900 dark:text-white">3. Instant &amp; Automatic Verified Badge</p>
         <p class="mt-1 text-xs leading-relaxed">Embed our Dark/Light/Auto SVG badge on your website or README before submitting to verify right inside your PR, or add it later via <a href="/badges/" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">/badges/</a> and get verified on merge/daily scan.</p>
       </div>
