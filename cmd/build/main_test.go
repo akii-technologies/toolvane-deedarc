@@ -232,14 +232,27 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		}
 	}
 
-	// Verify GitHub stars on bruno tool page
+	// Verify GitHub stars on bruno tool page dynamically from data/github-stats.json
+	statsRaw, err := os.ReadFile(filepath.Join(rootDir, "data", "github-stats.json"))
+	if err != nil {
+		t.Fatalf("read data/github-stats.json: %v", err)
+	}
+	var ghStats map[string]GitHubStat
+	if err := json.Unmarshal(statsRaw, &ghStats); err != nil {
+		t.Fatalf("decode data/github-stats.json: %v", err)
+	}
+	wantStars := formatStars(ghStats["bruno"].Stars)
+	if wantStars == "" {
+		t.Fatalf("expected non-empty star count for bruno in data/github-stats.json")
+	}
+
 	brunoHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "tool", "bruno", "index.html"))
 	if err != nil {
 		t.Fatalf("read tool/bruno/index.html: %v", err)
 	}
 	brunoHTML := string(brunoHTMLBytes)
-	if !strings.Contains(brunoHTML, "48.7k") {
-		t.Errorf("tool/bruno/index.html missing formatted GitHub stars count")
+	if !strings.Contains(brunoHTML, wantStars) {
+		t.Errorf("tool/bruno/index.html missing formatted GitHub stars count %q", wantStars)
 	}
 
 	// Verify tag, changelog, and submit pages render cleanly
