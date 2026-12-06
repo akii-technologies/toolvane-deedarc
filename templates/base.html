@@ -84,47 +84,44 @@
         </span>
         <span class="flex min-w-0 flex-col leading-tight">
           <span class="truncate text-base font-extrabold tracking-tight text-slate-900 dark:text-white">{{.Site.Name}}</span>
-          <span class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">Curated Tool Directory</span>
+          <span class="hidden whitespace-nowrap text-[11px] font-medium text-slate-500 dark:text-slate-400 xl:block">Curated Tool Directory</span>
         </span>
       </a>
 
-      <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2.5">
-        <div class="hidden items-center gap-1 md:flex">
-          <a href="/" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+      <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden items-center gap-0.5 lg:flex">
+          <a href="/" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
             Directory
           </a>
-          <a href="/#categories" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
-            Categories
-          </a>
-          <a href="/stacks/" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+          <a href="/stacks/" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
             Stacks
           </a>
-          <a href="/compare/" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+          <a href="/compare/" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
             Compare
           </a>
-          <a href="/open-source/" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+          <a href="/open-source/" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
             Open Source
           </a>
-          <a href="/?saved=1" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+          <a href="/?saved=1" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
             <span>Saved</span>
             <span id="saved-nav-count" class="hidden rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold leading-none text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">0</span>
           </a>
         </div>
 
-        <button id="cmdk-open-btn" type="button" aria-label="Quick search (Ctrl+K)" class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-white hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:px-3 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/50 dark:hover:text-white">
+        <button id="cmdk-open-btn" type="button" aria-label="Quick search (Ctrl+K)" class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-white hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:px-3 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/50 dark:hover:text-white">
           <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"/>
           </svg>
-          <span class="hidden lg:inline">Quick Search</span>
-          <kbd class="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500 sm:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Ctrl K</kbd>
+          <span class="hidden xl:inline">Quick Search</span>
+          <kbd class="hidden whitespace-nowrap rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500 md:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Ctrl K</kbd>
         </button>
 
-        <a href="/submit/" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:px-3.5 sm:text-sm dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus:ring-offset-slate-950">
+        <a href="/submit/" class="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:px-3.5 sm:text-sm dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus:ring-offset-slate-950">
           <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/>
           </svg>
-          <span class="sm:hidden">Submit</span>
-          <span class="hidden sm:inline">Submit Tool</span>
+          <span class="md:hidden">Submit</span>
+          <span class="hidden md:inline">Submit Tool</span>
         </a>
 
         <button id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
@@ -137,7 +134,7 @@
           </svg>
         </button>
 
-        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
           <svg id="mobile-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4" y1="6" x2="20" y2="6"/>
             <line x1="4" y1="12" x2="20" y2="12"/>
@@ -152,7 +149,7 @@
     </div>
 
     <!-- Collapsible Mobile Navigation Drawer -->
-    <div id="mobile-menu" class="hidden border-t border-slate-200/80 bg-white px-4 py-4 shadow-lg md:hidden dark:border-slate-800 dark:bg-slate-950">
+    <div id="mobile-menu" class="hidden border-t border-slate-200/80 bg-white px-4 py-4 shadow-lg lg:hidden dark:border-slate-800 dark:bg-slate-950">
       <div class="space-y-1">
         <a href="/" class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-900">
           <span>All Tools Directory</span>

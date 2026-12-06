@@ -1343,7 +1343,7 @@
     });
 
     window.addEventListener("resize", function () {
-      if (window.innerWidth >= 768 && !menu.classList.contains("hidden")) {
+      if (window.innerWidth >= 1024 && !menu.classList.contains("hidden")) {
         setOpen(false);
       }
     });
