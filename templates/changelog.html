@@ -47,7 +47,10 @@
         {{range .Tools}}
         <a href="{{.Path}}" class="group flex items-start gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition hover:border-indigo-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-indigo-500/50">
           {{if .Logo}}
-          <img src="{{.Logo}}" alt="{{.Name}} logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy">
+          <img src="{{.Logo}}" alt="{{.Name}} logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden')">
+          <div class="hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
+            {{.Initials}}
+          </div>
           {{else}}
           <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
             {{.Initials}}

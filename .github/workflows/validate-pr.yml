@@ -43,6 +43,7 @@ jobs:
           test -s dist/tag/self-hosted/index.html
           test -s dist/open-source/index.html
           test -s dist/free/index.html
+          test -s dist/top/index.html
           test -s dist/changelog/index.html
           test -s dist/submit/index.html
           test -s dist/about/index.html
@@ -61,3 +62,4 @@ jobs:
           test -s dist/static/app.js
           test -s dist/static/badge.svg
           test -s dist/static/badge-light.svg
+          test -s dist/static/favicon.svg

@@ -54,6 +54,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "tag", "self-hosted", "index.html"),
 		filepath.Join(outDir, "open-source", "index.html"),
 		filepath.Join(outDir, "free", "index.html"),
+		filepath.Join(outDir, "top", "index.html"),
 		filepath.Join(outDir, "changelog", "index.html"),
 		filepath.Join(outDir, "submit", "index.html"),
 		filepath.Join(outDir, "about", "index.html"),
@@ -74,6 +75,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "static", "app.js"),
 		filepath.Join(outDir, "static", "badge.svg"),
 		filepath.Join(outDir, "static", "badge-light.svg"),
+		filepath.Join(outDir, "static", "favicon.svg"),
 		filepath.Join(outDir, "static", "og-image.png"),
 	}
 	for _, f := range expectedFiles {
@@ -132,7 +134,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if stats.StacksCount > 0 {
 		stackURLs = 1 + stats.StacksCount
 	}
-	if len(urlSet.URLs) != 13+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
+	if len(urlSet.URLs) != 14+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -176,6 +178,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		{filepath.Join("tags", "index.html"), "Browse Tools by Tag"},
 		{filepath.Join("open-source", "index.html"), "Best Open-Source Developer"},
 		{filepath.Join("free", "index.html"), "Best Free &amp; Zero-Cost Tools"},
+		{filepath.Join("top", "index.html"), "Top Open-Source Tools Leaderboard"},
 		{filepath.Join("about", "index.html"), "About ToolVane"},
 		{filepath.Join("badges", "index.html"), `id="badges-generator"`},
 		{filepath.Join("privacy", "index.html"), "Privacy Policy"},
@@ -328,6 +331,22 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		if !strings.Contains(toolHTML, want) {
 			t.Errorf("tool page missing %q", want)
 		}
+	}
+
+	brunoAutoLogoHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "tool", "bruno", "index.html"))
+	if err != nil {
+		t.Fatalf("read bruno tool page: %v", err)
+	}
+	if !strings.Contains(string(brunoAutoLogoHTMLBytes), "https://avatars.githubusercontent.com/usebruno?s=96") {
+		t.Errorf("tool/bruno/index.html missing automatic GitHub org avatar logo")
+	}
+
+	manifestBytes, err := os.ReadFile(filepath.Join(outDir, "manifest.webmanifest"))
+	if err != nil {
+		t.Fatalf("read manifest.webmanifest: %v", err)
+	}
+	if !strings.Contains(string(manifestBytes), "/static/favicon.svg") {
+		t.Errorf("manifest.webmanifest missing /static/favicon.svg icon")
 	}
 }
 
@@ -764,5 +783,17 @@ func TestUpdateReadmeCatalog(t *testing.T) {
 	}
 	if strings.Contains(updated, "old placeholder") {
 		t.Errorf("updated README still contains old placeholder text")
+	}
+}
+
+func TestResolveDefaultLogo(t *testing.T) {
+	if got := resolveDefaultLogo("https://github.com/usebruno/bruno", "usebruno.com"); got != "https://avatars.githubusercontent.com/usebruno?s=96" {
+		t.Errorf("github repo logo = %q, want usebruno GitHub avatar", got)
+	}
+	if got := resolveDefaultLogo("", "toolsaid.com"); got != "https://www.google.com/s2/favicons?sz=64&domain=toolsaid.com" {
+		t.Errorf("website favicon logo = %q, want google s2 favicon", got)
+	}
+	if got := resolveDefaultLogo("https://gitlab.com/inkscape/inkscape", "inkscape.org"); got != "https://www.google.com/s2/favicons?sz=64&domain=inkscape.org" {
+		t.Errorf("non-github repo logo = %q, want domain favicon", got)
 	}
 }

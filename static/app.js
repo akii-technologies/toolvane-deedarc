@@ -297,17 +297,21 @@
     var safeSlug = escapeHtml(entry.slug);
     var safeSubmitted = escapeHtml(entry.submitted_at || "");
 
-    var avatarHtml = "";
+    var fallbackBox =
+      '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' +
+      safeGradient +
+      ' text-xs font-extrabold text-white shadow-sm">' +
+      safeInitials +
+      "</div>";
+    var avatarHtml = fallbackBox;
     if (entry.logo && /^https?:\/\//i.test(entry.logo)) {
       avatarHtml =
         '<img src="' +
         escapeHtml(entry.logo) +
         '" alt="' +
         safeName +
-        ' logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy">';
-    } else {
-      avatarHtml =
-        '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' +
+        ' logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add(\'hidden\');if(this.nextElementSibling)this.nextElementSibling.classList.remove(\'hidden\')">' +
+        '<div class="hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' +
         safeGradient +
         ' text-xs font-extrabold text-white shadow-sm">' +
         safeInitials +
@@ -1457,7 +1461,7 @@
       { title: "Badges & Verification", subtitle: "Generate embeddable Verified badges", url: "/badges/" },
       { title: "About ToolVane", subtitle: "Mission, stats, and Git architecture", url: "/about/" },
       { title: "Contact & Support", subtitle: "Updates, removals, or feedback", url: "/contact/" },
-      { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
+      { title: "Top Open-Source Leaderboard", subtitle: "Most starred projects ranked by stars", url: "/top/" },
       { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },
       { title: "My Saved Shelf", subtitle: "View bookmarked tools", url: "/?saved=1" },
     ];
@@ -1949,20 +1953,27 @@
     if (!selA || !selB || !resultEl) return;
 
     function renderMiniAvatar(entry) {
+      var gradient = escapeHtml(entry.avatar_gradient || "from-indigo-600 to-cyan-500");
+      var initials = escapeHtml(entry.initials || "TV");
       if (entry.logo && /^https?:\/\//i.test(entry.logo)) {
         return (
           '<img src="' +
           escapeHtml(entry.logo) +
           '" alt="' +
           escapeHtml(entry.name) +
-          ' logo" class="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800">'
+          ' logo" class="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add(\'hidden\');if(this.nextElementSibling)this.nextElementSibling.classList.remove(\'hidden\')">' +
+          '<div class="hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ' +
+          gradient +
+          ' text-xs font-extrabold text-white">' +
+          initials +
+          "</div>"
         );
       }
       return (
         '<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ' +
-        escapeHtml(entry.avatar_gradient || "from-indigo-600 to-cyan-500") +
+        gradient +
         ' text-xs font-extrabold text-white">' +
-        escapeHtml(entry.initials || "TV") +
+        initials +
         "</div>"
       );
     }

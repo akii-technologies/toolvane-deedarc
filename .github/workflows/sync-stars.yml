@@ -3,7 +3,15 @@ name: Sync GitHub Stars
 on:
   schedule:
     - cron: "0 3 * * 0" # Every Sunday at 03:00 UTC
+  push:
+    branches: [main]
+    paths:
+      - "data/tools/*.json"
   workflow_dispatch:
+
+concurrency:
+  group: sync-github-stars
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -81,15 +89,15 @@ jobs:
           });
           EOF
 
-      - name: Verify Go SSG build with updated stats
-        run: go run ./cmd/build
+      - name: Verify Go SSG build & refresh README catalog
+        run: go run ./cmd/build -update-readme
 
-      - name: Open or update Pull Request if stats changed
+      - name: Open or update Pull Request if stats or catalog changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet data/github-stats.json; then
-            echo "No changes to data/github-stats.json."
+          if git diff --quiet data/github-stats.json README.md; then
+            echo "No changes to data/github-stats.json or README.md."
             exit 0
           fi
 
@@ -98,8 +106,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
-          git add data/github-stats.json
-          git commit -m "chore(data): sync GitHub star counts and licenses"
+          git add data/github-stats.json README.md
+          git commit -m "chore(data): sync GitHub star counts and README catalog"
           git push --force origin "$BRANCH"
 
           EXISTING=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url')
@@ -107,8 +115,8 @@ jobs:
             gh pr create \
               --base main \
               --head "$BRANCH" \
-              --title "chore(data): sync GitHub stars & licenses" \
-              --body "Automated weekly sync of GitHub star counts and SPDX licenses into \`data/github-stats.json\`."
+              --title "chore(data): sync GitHub stars, health & README catalog" \
+              --body "Automated sync of GitHub star counts, SPDX licenses, repo activity, and \`README.md\` catalog table."
           else
             echo "Updated existing PR: $EXISTING"
           fi

@@ -35,7 +35,10 @@
         <div class="flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
             {{if .Comparison.ToolA.Logo}}
-            <img src="{{.Comparison.ToolA.Logo}}" alt="{{.Comparison.ToolA.Name}} logo" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800">
+            <img src="{{.Comparison.ToolA.Logo}}" alt="{{.Comparison.ToolA.Name}} logo" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden')">
+            <div class="hidden flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.Comparison.ToolA.AvatarGradient}} text-sm font-extrabold text-white shadow-sm">
+              {{.Comparison.ToolA.Initials}}
+            </div>
             {{else}}
             <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.Comparison.ToolA.AvatarGradient}} text-sm font-extrabold text-white shadow-sm">
               {{.Comparison.ToolA.Initials}}
@@ -73,7 +76,10 @@
         <div class="flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
             {{if .Comparison.ToolB.Logo}}
-            <img src="{{.Comparison.ToolB.Logo}}" alt="{{.Comparison.ToolB.Name}} logo" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800">
+            <img src="{{.Comparison.ToolB.Logo}}" alt="{{.Comparison.ToolB.Name}} logo" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden')">
+            <div class="hidden flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.Comparison.ToolB.AvatarGradient}} text-sm font-extrabold text-white shadow-sm">
+              {{.Comparison.ToolB.Initials}}
+            </div>
             {{else}}
             <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.Comparison.ToolB.AvatarGradient}} text-sm font-extrabold text-white shadow-sm">
               {{.Comparison.ToolB.Initials}}

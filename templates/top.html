@@ -1,0 +1,128 @@
+{{define "content"}}
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+  <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500 sm:mb-6 dark:text-slate-400">
+    <a href="/" class="hover:text-indigo-600 dark:hover:text-indigo-400">Home</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-900 dark:text-slate-200">Top Open-Source</span>
+  </nav>
+
+  <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
+          &#9733; {{.TotalStarred}} Starred Open-Source Projects
+        </span>
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Top Open-Source Tools Leaderboard
+        </h1>
+        <p class="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          Most starred open-source developer, AI, DevOps, design, and security projects on ToolVane ranked by GitHub community stars.
+        </p>
+      </div>
+
+      <div class="w-full sm:w-72">
+        <label for="category-search-input" class="sr-only">Filter leaderboard tools</label>
+        <input
+          id="category-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Filter {{.TotalStarred}} ranked tools..."
+          class="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+        >
+        <p id="category-results-count" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          Showing {{.TotalStarred}} ranked {{if eq .TotalStarred 1}}tool{{else}}tools{{end}}
+        </p>
+      </div>
+    </div>
+
+    <div class="no-scrollbar -mx-5 mt-5 flex snap-x flex-nowrap gap-2 overflow-x-auto border-t border-slate-100 px-5 pt-4 pb-1 sm:mx-0 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pt-5 sm:pb-0 dark:border-slate-800">
+      <a href="/top/" class="inline-flex min-h-[36px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-indigo-600 bg-indigo-600 px-3.5 py-1 text-xs font-semibold text-white dark:border-indigo-500 dark:bg-indigo-500">
+        Top Starred
+      </a>
+      <a href="/open-source/" class="inline-flex min-h-[36px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        Open Source
+      </a>
+      <a href="/free/" class="inline-flex min-h-[36px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        Free Tools
+      </a>
+      <a href="/stacks/" class="inline-flex min-h-[36px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        Curated Stacks
+      </a>
+      <a href="/compare/" class="inline-flex min-h-[36px] shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        Compare Tools
+      </a>
+    </div>
+  </header>
+
+  <section class="mt-6 sm:mt-8" aria-label="Ranked open-source leaderboard">
+    <div id="category-tools-grid" class="space-y-3">
+      {{range .Entries}}
+      <article
+        data-search="{{.SearchText}}"
+        class="group relative flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-indigo-300 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/50"
+      >
+        <div class="flex min-w-0 items-start gap-3.5 sm:items-center">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold {{if eq .Rank 1}}bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300{{else if eq .Rank 2}}bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200{{else if eq .Rank 3}}bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300{{else}}bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400{{end}}">
+            #{{.Rank}}
+          </span>
+
+          {{if .Logo}}
+          <img src="{{.Logo}}" alt="{{.Name}} logo" class="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy" referrerpolicy="no-referrer" decoding="async" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden')">
+          <div class="hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
+            {{.Initials}}
+          </div>
+          {{else}}
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
+            {{.Initials}}
+          </div>
+          {{end}}
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h2 class="text-base font-extrabold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                <a href="{{.Path}}" class="after:absolute after:inset-0 focus:outline-none">{{.Name}}</a>
+              </h2>
+              {{if .Verified}}
+              <svg class="relative z-10 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 20 20" fill="currentColor" aria-label="Verified" role="img">
+                <title>Verified on ToolVane</title>
+                <path fill-rule="evenodd" d="M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.883l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+              </svg>
+              {{end}}
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{.Category}}</span>
+              {{if .License}}
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{.License}}</span>
+              {{end}}
+              {{if .Archived}}
+              <span class="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Archived</span>
+              {{else if .ActiveRepo}}
+              <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Active</span>
+              {{end}}
+            </div>
+            <p class="mt-1 line-clamp-1 text-sm text-slate-600 dark:text-slate-300">{{.Tagline}}</p>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+          <span title="{{.Stars}} GitHub Stars" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+            &#9733; {{.StarsFormatted}}
+          </span>
+          <button type="button" data-save-slug="{{.Slug}}" aria-pressed="false" aria-label="Save {{.Name}} to My Shelf" title="Save to My Shelf" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-500 dark:border-slate-700 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/10">
+            <svg data-save-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+          <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" aria-label="Visit {{.Name}}" title="Visit {{.Name}}" class="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            Visit &nearr;
+          </a>
+        </div>
+      </article>
+      {{end}}
+    </div>
+
+    <div id="category-empty-state" class="hidden mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center sm:p-10 dark:border-slate-700 dark:bg-slate-900">
+      <p class="text-base font-bold text-slate-900 dark:text-white">No ranked tools match your filter</p>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Clear the search box above to see all top starred open-source tools.</p>
+    </div>
+  </section>
+</div>
+{{end}}

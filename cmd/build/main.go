@@ -393,6 +393,22 @@ type StaticPageData struct {
 	Categories []Category
 }
 
+// TopToolEntry represents one ranked item on the /top/ leaderboard.
+type TopToolEntry struct {
+	Rank int
+	Tool
+}
+
+// TopPageData feeds templates/top.html + base.html.
+type TopPageData struct {
+	Site         SiteConfig
+	Meta         PageMeta
+	JSONLD       template.HTML
+	Entries      []TopToolEntry
+	TotalStarred int
+	Categories   []Category
+}
+
 // StackPageData feeds templates/stack.html + base.html.
 type StackPageData struct {
 	Site          SiteConfig
@@ -525,6 +541,7 @@ type pageTemplates struct {
 	TagsIndex         *template.Template
 	Tag               *template.Template
 	Collection        *template.Template
+	Top               *template.Template
 	Changelog         *template.Template
 	Submit            *template.Template
 	About             *template.Template
@@ -1270,6 +1287,47 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		}
 	}
 
+	// Render Top Open-Source Leaderboard: /top/
+	starredTools := make([]Tool, 0, openSourceCount)
+	for _, t := range tools {
+		if t.Stars > 0 {
+			starredTools = append(starredTools, t)
+		}
+	}
+	sort.Slice(starredTools, func(i, j int) bool {
+		if starredTools[i].Stars != starredTools[j].Stars {
+			return starredTools[i].Stars > starredTools[j].Stars
+		}
+		return strings.ToLower(starredTools[i].Name) < strings.ToLower(starredTools[j].Name)
+	})
+	topEntries := make([]TopToolEntry, len(starredTools))
+	for i, t := range starredTools {
+		topEntries[i] = TopToolEntry{Rank: i + 1, Tool: t}
+	}
+	topDesc := fmt.Sprintf("Leaderboard of the top %d open-source developer, AI, DevOps, design, and security tools ranked by GitHub stars.", len(topEntries))
+	topJSONLD, err := buildCollectionJSONLD(site, "Top Open-Source", "Top Open-Source Tools Leaderboard", topDesc, site.BaseURL+"/top/", starredTools)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for top page: %w", err)
+	}
+	if err := renderPage(tmpls.Top, filepath.Join(cfg.OutDir, "top", "index.html"), TopPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        fmt.Sprintf("Top Open-Source Tools Leaderboard (%d Ranked by Stars) | ToolVane", len(topEntries)),
+			Description:  topDesc,
+			CanonicalURL: site.BaseURL + "/top/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "Top Open-Source Tools Leaderboard on ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:       topJSONLD,
+		Entries:      topEntries,
+		TotalStarred: len(topEntries),
+		Categories:   categories,
+	}); err != nil {
+		return stats, err
+	}
+
 	// Write dist/search-index.json
 	if err := writeSearchIndex(filepath.Join(cfg.OutDir, "search-index.json"), tools); err != nil {
 		return stats, err
@@ -1619,6 +1677,9 @@ func decodeAndValidateToolFile(path, filename, baseURL string) (Tool, []string) 
 	// Populate derived fields using forward slashes only.
 	tool.CategorySlug = catSlug
 	tool.Domain = extractDomain(tool.URL)
+	if tool.Logo == "" {
+		tool.Logo = resolveDefaultLogo(tool.RepoURL, tool.Domain)
+	}
 	tool.Initials = computeInitials(tool.Name)
 	tool.AvatarGradient = categoryGradient(catSlug)
 	tool.Path = "/tool/" + tool.Slug + "/"
@@ -1698,6 +1759,24 @@ func extractDomain(raw string) string {
 		return ""
 	}
 	return strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
+}
+
+func resolveDefaultLogo(repoURL, domain string) string {
+	if strings.TrimSpace(repoURL) != "" {
+		if u, err := url.Parse(strings.TrimSpace(repoURL)); err == nil {
+			host := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
+			if host == "github.com" {
+				parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+				if len(parts) >= 1 && parts[0] != "" {
+					return fmt.Sprintf("https://avatars.githubusercontent.com/%s?s=96", url.PathEscape(parts[0]))
+				}
+			}
+		}
+	}
+	if domain != "" {
+		return fmt.Sprintf("https://www.google.com/s2/favicons?sz=64&domain=%s", url.QueryEscape(domain))
+	}
+	return ""
 }
 
 func slugify(s string) string {
@@ -1797,6 +1876,11 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 	pt.Collection, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "collection.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse collection template: %w", err)
+	}
+
+	pt.Top, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "top.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse top template: %w", err)
 	}
 
 	pt.Changelog, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "changelog.html"))
@@ -3111,6 +3195,7 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	fmt.Fprintf(&b, "- [Full JSON API Catalog](%s/api/tools.json): All %d curated tools and categories in structured JSON.\n", site.BaseURL, len(tools))
 	fmt.Fprintf(&b, "- [Search Index JSON](%s/search-index.json): Compact client search index.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Open Source Tools](%s/open-source/): Curated open-source projects.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Top Open-Source Leaderboard](%s/top/): Most starred projects ranked by GitHub stars.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Free Tools](%s/free/): Zero-cost and open-source tools.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Alternatives Directory](%s/alternatives/): Free replacements for commercial tools.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Compare Tools](%s/compare/): Interactive side-by-side matrix and guides.\n", site.BaseURL)
@@ -3182,7 +3267,7 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 	if len(stacks) > 0 {
 		stackURLs = 1 + len(stacks)
 	}
-	urls := make([]SitemapURL, 0, 13+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
+	urls := make([]SitemapURL, 0, 14+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
 
 	for _, t := range tools {
 		if t.SubmittedAt > latestDate {
@@ -3196,6 +3281,12 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 			LastMod:    latestDate,
 			ChangeFreq: "daily",
 			Priority:   "1.0",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/top/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.9",
 		},
 		SitemapURL{
 			Loc:        baseURL + "/open-source/",
@@ -3449,9 +3540,10 @@ func writeManifest(outPath string, site SiteConfig) error {
 		"theme_color":      "#4F46E5",
 		"icons": []map[string]any{
 			{
-				"src":   "/static/badge.svg",
-				"sizes": "220x50",
-				"type":  "image/svg+xml",
+				"src":     "/static/favicon.svg",
+				"sizes":   "any",
+				"type":    "image/svg+xml",
+				"purpose": "any maskable",
 			},
 		},
 	}
