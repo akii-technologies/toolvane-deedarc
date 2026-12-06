@@ -430,7 +430,7 @@
         <h2 class="text-base font-bold text-slate-900 dark:text-white">Curated Tool Stacks</h2>
         <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Hand-picked bundles you can save to My Shelf in one click.</p>
       </div>
-      <a href="/stacks/" class="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">View all stacks &rarr;</a>
+      <a href="/stacks/" class="shrink-0 whitespace-nowrap text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">View all {{.TotalStacks}} stacks &rarr;</a>
     </div>
     <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {{range .Stacks}}
@@ -456,22 +456,20 @@
   <!-- Popular Alternatives Strip (Programmatic SEO) -->
   {{if .Alternatives}}
   <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <div class="flex items-center gap-3">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Popular Alternatives</h2>
-          <a href="/alternatives/" class="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">View all &rarr;</a>
-        </div>
-        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Free and open-source replacements for commercial tools.</p>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Popular Alternatives</h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Free and open-source replacements for popular commercial software.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        {{range .Alternatives}}
-        <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
-          <span>{{.Name}} Alternatives</span>
-          <span class="text-slate-400 dark:text-slate-500">{{.Count}}</span>
-        </a>
-        {{end}}
-      </div>
+      <a href="/alternatives/" class="shrink-0 whitespace-nowrap text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">View all {{.TotalAlternatives}} guides &rarr;</a>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {{range .Alternatives}}
+      <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
+        <span>{{.Name}} Alternatives</span>
+        <span class="text-slate-400 dark:text-slate-500">{{.Count}}</span>
+      </a>
+      {{end}}
     </div>
   </section>
   {{end}}
@@ -479,21 +477,19 @@
   <!-- Head-to-Head Comparisons Strip (Programmatic SEO) -->
   {{if .Comparisons}}
   <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <div class="flex items-center gap-3">
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Head-to-Head Comparisons</h2>
-          <a href="/compare/" class="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">Compare any 2 &rarr;</a>
-        </div>
-        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Side-by-side feature, pricing, and license breakdowns.</p>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Head-to-Head Comparisons</h2>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Side-by-side feature, pricing, license, and GitHub health breakdowns.</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        {{range .Comparisons}}
-        <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
-          {{.Title}}
-        </a>
-        {{end}}
-      </div>
+      <a href="/compare/" class="shrink-0 whitespace-nowrap text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">Compare any 2 ({{.TotalComparisons}} guides) &rarr;</a>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {{range .Comparisons}}
+      <a href="{{.Path}}" class="inline-flex min-h-[36px] items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
+        {{.Title}}
+      </a>
+      {{end}}
     </div>
   </section>
   {{end}}

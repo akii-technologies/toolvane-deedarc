@@ -287,9 +287,12 @@ type IndexPageData struct {
 	Alternatives    []AlternativeGroup
 	Comparisons     []Comparison
 	Stacks          []Stack
-	Pagination      Pagination
-	TotalCount      int
-	OpenSourceCount int
+	Pagination        Pagination
+	TotalCount        int
+	OpenSourceCount   int
+	TotalAlternatives int
+	TotalComparisons  int
+	TotalStacks       int
 }
 
 // StacksIndexPageData feeds templates/stacks.html + base.html.
@@ -737,9 +740,17 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 			nextAbs = site.BaseURL + pagination.NextURL
 		}
 
+		featuredStacks := stacks
+		if len(featuredStacks) > 6 {
+			featuredStacks = featuredStacks[:6]
+		}
+		featuredAlternatives := alternatives
+		if len(featuredAlternatives) > 12 {
+			featuredAlternatives = featuredAlternatives[:12]
+		}
 		featuredComparisons := comparisons
-		if len(featuredComparisons) > 12 {
-			featuredComparisons = featuredComparisons[:12]
+		if len(featuredComparisons) > 8 {
+			featuredComparisons = featuredComparisons[:8]
 		}
 
 		indexData := IndexPageData{
@@ -755,16 +766,19 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 				OGImageAlt:   "ToolVane — Curated Free and Open-Source Developer Tools",
 				Robots:       defaultRobots,
 			},
-			JSONLD:          indexJSONLD,
-			FeaturedTools:   pageFeatured,
-			Tools:           pageTools,
-			Categories:      categories,
-			Alternatives:    alternatives,
-			Comparisons:     featuredComparisons,
-			Stacks:          stacks,
-			Pagination:      pagination,
-			TotalCount:      len(tools),
-			OpenSourceCount: openSourceCount,
+			JSONLD:            indexJSONLD,
+			FeaturedTools:     pageFeatured,
+			Tools:             pageTools,
+			Categories:        categories,
+			Alternatives:      featuredAlternatives,
+			Comparisons:       featuredComparisons,
+			Stacks:            featuredStacks,
+			Pagination:        pagination,
+			TotalCount:        len(tools),
+			OpenSourceCount:   openSourceCount,
+			TotalAlternatives: len(alternatives),
+			TotalComparisons:  len(comparisons),
+			TotalStacks:       len(stacks),
 		}
 		if err := renderPage(tmpls.Index, outPath, indexData); err != nil {
 			return stats, err
@@ -856,7 +870,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 			},
 			JSONLD:       altJSONLD,
 			Alternative:  alt,
-			Alternatives: alternatives,
+			Alternatives: pickTopAlternatives(alternatives, alt, 12),
 			Categories:   categories,
 		}
 
@@ -886,7 +900,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 			},
 			JSONLD:      cmpJSONLD,
 			Comparison:  cmp,
-			Comparisons: comparisons,
+			Comparisons: pickMoreComparisons(cmp, comparisons, 8),
 			Categories:  categories,
 		}
 
@@ -971,7 +985,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 			},
 			JSONLD:     tagJSONLD,
 			Tag:        tg,
-			Tags:       tags,
+			Tags:       pickTopTags(tags, tg, 12),
 			Categories: categories,
 		}
 		if err := renderPage(tmpls.Tag, filepath.Join(cfg.OutDir, "tag", tg.Slug, "index.html"), tagData); err != nil {
@@ -1777,6 +1791,58 @@ func resolveDefaultLogo(repoURL, domain string) string {
 		return fmt.Sprintf("https://www.google.com/s2/favicons?sz=64&domain=%s", url.QueryEscape(domain))
 	}
 	return ""
+}
+
+func pickTopWithActive[T any](items []T, active T, max int, slugOf func(T) string) []T {
+	if len(items) <= max {
+		return items
+	}
+	out := make([]T, 0, max+1)
+	activeSlug := slugOf(active)
+	found := false
+	for _, it := range items[:max] {
+		out = append(out, it)
+		if slugOf(it) == activeSlug {
+			found = true
+		}
+	}
+	if !found {
+		out = append(out, active)
+	}
+	return out
+}
+
+func pickTopAlternatives(items []AlternativeGroup, active AlternativeGroup, max int) []AlternativeGroup {
+	return pickTopWithActive(items, active, max, func(a AlternativeGroup) string { return a.Slug })
+}
+
+func pickTopTags(items []TagGroup, active TagGroup, max int) []TagGroup {
+	return pickTopWithActive(items, active, max, func(t TagGroup) string { return t.Slug })
+}
+
+func pickMoreComparisons(current Comparison, all []Comparison, max int) []Comparison {
+	related := make([]Comparison, 0, max)
+	other := make([]Comparison, 0, max)
+	for _, c := range all {
+		if c.Slug == current.Slug {
+			continue
+		}
+		sameTool := c.ToolA.Slug == current.ToolA.Slug || c.ToolA.Slug == current.ToolB.Slug ||
+			c.ToolB.Slug == current.ToolA.Slug || c.ToolB.Slug == current.ToolB.Slug
+		sameCat := c.ToolA.CategorySlug == current.ToolA.CategorySlug
+		if sameTool || sameCat {
+			if len(related) < max {
+				related = append(related, c)
+			}
+		} else if len(other) < max {
+			other = append(other, c)
+		}
+	}
+	out := append(related, other...)
+	if len(out) > max {
+		out = out[:max]
+	}
+	return out
 }
 
 func slugify(s string) string {
