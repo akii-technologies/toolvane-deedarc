@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"encoding/xml"
-	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
@@ -52,8 +51,6 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "tag", "self-hosted", "index.html"),
 		filepath.Join(outDir, "changelog", "index.html"),
 		filepath.Join(outDir, "submit", "index.html"),
-		filepath.Join(outDir, "og", "tool", "bruno.png"),
-		filepath.Join(outDir, "og", "compare", "bruno-vs-hoppscotch.png"),
 		filepath.Join(outDir, "search-index.json"),
 		filepath.Join(outDir, "api", "tools.json"),
 		filepath.Join(outDir, "llms.txt"),
@@ -192,7 +189,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		}
 	}
 
-	// Verify GitHub stars and per-tool dynamic OG image on bruno tool page
+	// Verify GitHub stars on bruno tool page
 	brunoHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "tool", "bruno", "index.html"))
 	if err != nil {
 		t.Fatalf("read tool/bruno/index.html: %v", err)
@@ -200,28 +197,6 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	brunoHTML := string(brunoHTMLBytes)
 	if !strings.Contains(brunoHTML, "48.7k") {
 		t.Errorf("tool/bruno/index.html missing formatted GitHub stars count")
-	}
-	if !strings.Contains(brunoHTML, "https://toolvane.example.com/og/tool/bruno.png") {
-		t.Errorf("tool/bruno/index.html missing dynamic per-tool og:image URL")
-	}
-
-	// Verify generated PNG dimensions (1200x630)
-	for _, ogRel := range []string{
-		filepath.Join("og", "tool", "bruno.png"),
-		filepath.Join("og", "compare", "bruno-vs-hoppscotch.png"),
-	} {
-		f, err := os.Open(filepath.Join(outDir, ogRel))
-		if err != nil {
-			t.Fatalf("open %s: %v", ogRel, err)
-		}
-		cfg, err := png.DecodeConfig(f)
-		f.Close()
-		if err != nil {
-			t.Fatalf("decode PNG %s: %v", ogRel, err)
-		}
-		if cfg.Width != 1200 || cfg.Height != 630 {
-			t.Errorf("%s dimensions = %dx%d, want 1200x630", ogRel, cfg.Width, cfg.Height)
-		}
 	}
 
 	// Verify tag, changelog, and submit pages render cleanly
@@ -307,7 +282,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		`"BreadcrumbList"`,
 		`"SoftwareApplication"`,
 		`"FAQPage"`,
-		`https://toolvane.example.com/og/tool/toolsaid-typing.png`,
+		`https://toolvane.example.com/static/og-image.png`,
 		`[![Featured on ToolVane](https://toolvane.example.com/static/badge.svg)](https://toolvane.example.com/tool/toolsaid-typing/)`,
 	} {
 		if !strings.Contains(toolHTML, want) {

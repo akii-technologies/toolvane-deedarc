@@ -589,10 +589,6 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		return stats, err
 	}
 
-	if err := generateAllOGImages(cfg.OutDir, tools, comparisons); err != nil {
-		return stats, err
-	}
-
 	site := SiteConfig{
 		Name:          "ToolVane",
 		Tagline:       "Git-Based Open-Source Tool Directory",
@@ -699,7 +695,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 				Description:  tool.Tagline,
 				CanonicalURL: tool.CanonicalURL,
 				OGType:       "article",
-				OGImage:      fmt.Sprintf("%s/og/tool/%s.png", site.BaseURL, tool.Slug),
+				OGImage:      ogImageURL,
 				OGImageAlt:   fmt.Sprintf("%s on ToolVane", tool.Name),
 				Robots:       defaultRobots,
 			},
@@ -790,7 +786,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 				Description:  cmp.Description,
 				CanonicalURL: cmp.CanonicalURL,
 				OGType:       "article",
-				OGImage:      fmt.Sprintf("%s/og/compare/%s.png", site.BaseURL, cmp.Slug),
+				OGImage:      ogImageURL,
 				OGImageAlt:   fmt.Sprintf("%s vs %s on ToolVane", cmp.ToolA.Name, cmp.ToolB.Name),
 				Robots:       defaultRobots,
 			},
@@ -1010,9 +1006,6 @@ func runBuild(cfg buildConfig) (buildStats, error) {
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /static/*
-  Cache-Control: public, max-age=86400
-
-/og/*
   Cache-Control: public, max-age=86400
 
 /search-index.json
