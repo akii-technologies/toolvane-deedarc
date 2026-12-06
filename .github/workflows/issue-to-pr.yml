@@ -62,9 +62,6 @@ jobs:
           const altsRaw = (sections["Alternatives To"] || "").trim();
           const verifyRaw = (sections["Instant Badge Verification"] || "").trim().toLowerCase();
           const verifyRequested = verifyRaw.startsWith("yes");
-          const altsRaw = (sections["Alternatives To"] || "").trim();
-          const verifyRaw = (sections["Instant Badge Verification"] || "").trim().toLowerCase();
-          const verifyRequested = verifyRaw.startsWith("yes");
 
           if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
             fail(`Invalid slug "${slug}". Slug must match ^[a-z0-9]+(?:-[a-z0-9]+)*$ (lowercase letters, numbers, and hyphens only).`);

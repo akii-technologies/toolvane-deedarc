@@ -125,26 +125,6 @@ body:
     id: verify_badge
     attributes:
       label: Instant Badge Verification
-      description: Embed the ToolVane SVG badge on your website or GitHub README before submitting to get verified automatically when your PR is created.
-      options:
-        - "No - verify later"
-        - "Yes - I already embedded the ToolVane badge"
-    validations:
-      required: false
-
-  - type: input
-    id: alternatives_to
-    attributes:
-      label: Alternatives To
-      description: Optional comma-separated list of commercial tools this replaces (max 6).
-      placeholder: "Postman, Insomnia"
-    validations:
-      required: false
-
-  - type: dropdown
-    id: verify_badge
-    attributes:
-      label: Instant Badge Verification
       description: Optional — add the ToolVane badge on your website or GitHub README before submitting to verify immediately on launch.
       options:
         - "No — verify later"
