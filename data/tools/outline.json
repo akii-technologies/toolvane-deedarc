@@ -1,0 +1,23 @@
+{
+    "name":  "Outline",
+    "slug":  "outline",
+    "url":  "https://www.getoutline.com",
+    "tagline":  "Fast, collaborative team knowledge base and Markdown wiki with instant search.",
+    "description":  "Outline pairs real-time multiplayer Markdown editing, nested collections, Slack integration, and OIDC single sign-on in a clean self-hostable team wiki.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/outline/outline",
+    "tags":  [
+                 "wiki",
+                 "knowledge-base",
+                 "markdown",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Confluence",
+                            "Notion"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

@@ -1,0 +1,23 @@
+{
+    "name":  "Neovim",
+    "slug":  "neovim",
+    "url":  "https://neovim.io",
+    "tagline":  "Hyperextensible Vim-based modal text editor built for speed, LSP, and Lua plugins.",
+    "description":  "Neovim refactors the classic Vim experience into an extensible, asynchronous editor with native Language Server Protocol support, Tree-sitter syntax highlighting, and a Lua plugin ecosystem.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/neovim/neovim",
+    "tags":  [
+                 "editor",
+                 "cli",
+                 "lua",
+                 "lsp"
+             ],
+    "alternatives_to":  [
+                            "VS Code",
+                            "Sublime Text"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

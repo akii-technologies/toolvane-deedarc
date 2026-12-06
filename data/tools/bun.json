@@ -1,0 +1,23 @@
+{
+    "name":  "Bun",
+    "slug":  "bun",
+    "url":  "https://bun.sh",
+    "tagline":  "All-in-one JavaScript runtime, package manager, bundler, and test runner built for speed.",
+    "description":  "Bun drops straight into Node.js projects with a fast Zig-backed runtime, native TypeScript execution, an ultra-fast npm-compatible installer, and a built-in Jest-compatible test runner.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/oven-sh/bun",
+    "tags":  [
+                 "runtime",
+                 "javascript",
+                 "typescript",
+                 "cli"
+             ],
+    "alternatives_to":  [
+                            "Node.js",
+                            "Yarn"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

@@ -1,0 +1,23 @@
+{
+    "name":  "AppFlowy",
+    "slug":  "appflowy",
+    "url":  "https://appflowy.io",
+    "tagline":  "Open-source, local-first Notion alternative built with Rust and Flutter.",
+    "description":  "AppFlowy combines rich docs, kanban boards, databases, and optional local AI inside an extensible workspace you can store offline or host on your own server.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/AppFlowy-IO/AppFlowy",
+    "tags":  [
+                 "notes",
+                 "knowledge-base",
+                 "rust",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Notion",
+                            "Coda"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

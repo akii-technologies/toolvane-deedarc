@@ -1,0 +1,23 @@
+{
+    "name":  "Flowise",
+    "slug":  "flowise",
+    "url":  "https://flowiseai.com",
+    "tagline":  "Visual drag-and-drop builder for LLM agents, RAG chatbots, and AI API workflows.",
+    "description":  "Flowise lets developers wire prompt chains, document loaders, vector stores, and tool-calling AI agents visually and deploy them behind self-hosted REST endpoints.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/FlowiseAI/Flowise",
+    "tags":  [
+                 "ai",
+                 "agents",
+                 "automation",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "OpenAI GPT Builder",
+                            "Zapier"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

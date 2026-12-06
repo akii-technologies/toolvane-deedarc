@@ -1,0 +1,23 @@
+{
+    "name":  "Headscale",
+    "slug":  "headscale",
+    "url":  "https://headscale.net",
+    "tagline":  "Open-source, self-hosted control server implementation for standard Tailscale clients.",
+    "description":  "Headscale gives privacy-conscious teams and homelab operators full sovereignty over their WireGuard mesh VPN control plane using official Tailscale client apps.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/juanfont/headscale",
+    "tags":  [
+                 "vpn",
+                 "self-hosted",
+                 "networking",
+                 "privacy"
+             ],
+    "alternatives_to":  [
+                            "Tailscale",
+                            "ZeroTier"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

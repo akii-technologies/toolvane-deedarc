@@ -1,0 +1,23 @@
+{
+    "name":  "Joplin",
+    "slug":  "joplin",
+    "url":  "https://joplinapp.org",
+    "tagline":  "Privacy-first open-source Markdown note-taking and to-do app with E2EE sync.",
+    "description":  "Joplin keeps thousands of Markdown notes, web clips, and tasks synchronized across desktop and mobile with end-to-end encryption via WebDAV, Nextcloud, or Joplin Server.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/laurent22/joplin",
+    "tags":  [
+                 "notes",
+                 "markdown",
+                 "encrypted",
+                 "privacy"
+             ],
+    "alternatives_to":  [
+                            "Evernote",
+                            "Notion"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

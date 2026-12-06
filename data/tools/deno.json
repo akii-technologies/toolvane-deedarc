@@ -1,0 +1,23 @@
+{
+    "name":  "Deno",
+    "slug":  "deno",
+    "url":  "https://deno.com",
+    "tagline":  "Secure, modern runtime for JavaScript and TypeScript with built-in tooling and web APIs.",
+    "description":  "Deno executes TypeScript and JavaScript out of the box with explicit permission flags, web-standard APIs, an integrated formatter and test runner, and seamless npm compatibility.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/denoland/deno",
+    "tags":  [
+                 "runtime",
+                 "typescript",
+                 "security",
+                 "javascript"
+             ],
+    "alternatives_to":  [
+                            "Node.js",
+                            "Bun"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

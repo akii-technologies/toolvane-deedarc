@@ -1,0 +1,23 @@
+{
+    "name":  "Mattermost",
+    "slug":  "mattermost",
+    "url":  "https://mattermost.com",
+    "tagline":  "Self-hosted, extensible team messaging and incident collaboration hub for engineers.",
+    "description":  "Mattermost replaces cloud team chat with sovereign channels, threaded discussions, webhook integrations, playbooks, and strict compliance controls.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/mattermost/mattermost",
+    "tags":  [
+                 "chat",
+                 "collaboration",
+                 "self-hosted",
+                 "devops"
+             ],
+    "alternatives_to":  [
+                            "Slack",
+                            "Microsoft Teams"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

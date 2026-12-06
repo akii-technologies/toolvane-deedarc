@@ -1,0 +1,23 @@
+{
+    "name":  "Aider",
+    "slug":  "aider",
+    "url":  "https://aider.chat",
+    "tagline":  "Terminal AI pair programmer that edits local Git repositories and commits clean diffs.",
+    "description":  "Aider works directly inside your terminal with local or cloud LLMs, maps your full codebase context, edits multi-file changes, and automatically creates clean Git commits.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/Aider-AI/aider",
+    "tags":  [
+                 "ai",
+                 "cli",
+                 "coding",
+                 "git"
+             ],
+    "alternatives_to":  [
+                            "GitHub Copilot",
+                            "Cursor"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

@@ -1,0 +1,23 @@
+{
+    "name":  "KeePassXC",
+    "slug":  "keepassxc",
+    "url":  "https://keepassxc.org",
+    "tagline":  "Cross-platform offline password manager storing AES-encrypted KDBX vaults locally.",
+    "description":  "KeePassXC keeps passwords, SSH keys, passkeys, and TOTP secrets inside a portable, cloud-free encrypted database file with browser autofill and YubiKey support.",
+    "category":  "Security \u0026 Privacy",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/keepassxreboot/keepassxc",
+    "tags":  [
+                 "security",
+                 "passwords",
+                 "local-first",
+                 "encrypted"
+             ],
+    "alternatives_to":  [
+                            "1Password",
+                            "LastPass"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

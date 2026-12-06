@@ -1,0 +1,23 @@
+{
+    "name":  "Meilisearch",
+    "slug":  "meilisearch",
+    "url":  "https://www.meilisearch.com",
+    "tagline":  "Lightning-fast, typo-tolerant open-source search engine written in Rust.",
+    "description":  "Meilisearch delivers instant search-as-you-type experiences out of the box with typo tolerance, faceted filtering, hybrid vector search, and simple REST APIs you can self-host anywhere.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/meilisearch/meilisearch",
+    "tags":  [
+                 "search",
+                 "rust",
+                 "self-hosted",
+                 "api"
+             ],
+    "alternatives_to":  [
+                            "Algolia",
+                            "Elasticsearch"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

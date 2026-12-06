@@ -1,0 +1,23 @@
+{
+    "name":  "authentik",
+    "slug":  "authentik",
+    "url":  "https://goauthentik.io",
+    "tagline":  "Self-hosted identity provider supporting SSO, OAuth2, OIDC, SAML, LDAP, and passkeys.",
+    "description":  "authentik centralizes authentication, reverse-proxy forward auth, MFA passkeys, and user provisioning flows for self-hosted apps and enterprise clusters.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/goauthentik/authentik",
+    "tags":  [
+                 "auth",
+                 "sso",
+                 "self-hosted",
+                 "security"
+             ],
+    "alternatives_to":  [
+                            "Auth0",
+                            "Okta"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

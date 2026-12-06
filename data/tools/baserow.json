@@ -1,0 +1,23 @@
+{
+    "name":  "Baserow",
+    "slug":  "baserow",
+    "url":  "https://baserow.io",
+    "tagline":  "Open-source no-code database and application builder you can self-host via Docker.",
+    "description":  "Baserow gives teams an intuitive spreadsheet-style database with custom plugins, API tokens, forms, and an app builder without proprietary vendor lock-in.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/bram2w/baserow",
+    "tags":  [
+                 "database",
+                 "no-code",
+                 "self-hosted",
+                 "collaboration"
+             ],
+    "alternatives_to":  [
+                            "Airtable",
+                            "Notion"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

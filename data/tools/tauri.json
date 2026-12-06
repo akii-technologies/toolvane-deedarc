@@ -1,0 +1,23 @@
+{
+    "name":  "Tauri",
+    "slug":  "tauri",
+    "url":  "https://v2.tauri.app",
+    "tagline":  "Build lightweight, secure cross-platform desktop and mobile apps with Rust and web UIs.",
+    "description":  "Tauri lets developers pair any web frontend with a tiny Rust backend and system webviews, producing installers a fraction of the size of Electron while isolating permissions securely.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/tauri-apps/tauri",
+    "tags":  [
+                 "desktop",
+                 "rust",
+                 "cross-platform",
+                 "framework"
+             ],
+    "alternatives_to":  [
+                            "Electron",
+                            "Flutter"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

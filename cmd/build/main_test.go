@@ -45,10 +45,15 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "category", "developer-tools", "index.html"),
 		filepath.Join(outDir, "alternatives", "postman", "index.html"),
 		filepath.Join(outDir, "alternatives", "notion", "index.html"),
+		filepath.Join(outDir, "alternatives", "index.html"),
+		filepath.Join(outDir, "compare", "index.html"),
 		filepath.Join(outDir, "compare", "bruno-vs-hoppscotch", "index.html"),
 		filepath.Join(outDir, "stacks", "index.html"),
 		filepath.Join(outDir, "stacks", "self-hosted-starter", "index.html"),
+		filepath.Join(outDir, "tags", "index.html"),
 		filepath.Join(outDir, "tag", "self-hosted", "index.html"),
+		filepath.Join(outDir, "open-source", "index.html"),
+		filepath.Join(outDir, "free", "index.html"),
 		filepath.Join(outDir, "changelog", "index.html"),
 		filepath.Join(outDir, "submit", "index.html"),
 		filepath.Join(outDir, "search-index.json"),
@@ -122,7 +127,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if stats.StacksCount > 0 {
 		stackURLs = 1 + stats.StacksCount
 	}
-	if len(urlSet.URLs) != 3+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
+	if len(urlSet.URLs) != 8+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -151,6 +156,31 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	}
 	if !strings.Contains(indexHTML, `<link rel="next" href="https://toolvane.example.com/page/2/">`) {
 		t.Errorf("index.html missing rel=next pagination link")
+	}
+	if !strings.Contains(indexHTML, `id="export-shelf-md-btn"`) || !strings.Contains(indexHTML, `id="export-shelf-json-btn"`) {
+		t.Errorf("index.html missing My Shelf export buttons")
+	}
+
+	// Verify hub index and SEO collection pages
+	hubChecks := []struct {
+		rel  string
+		want string
+	}{
+		{filepath.Join("alternatives", "index.html"), "Alternatives Directory"},
+		{filepath.Join("compare", "index.html"), `id="interactive-compare"`},
+		{filepath.Join("tags", "index.html"), "Browse Tools by Tag"},
+		{filepath.Join("open-source", "index.html"), "Best Open-Source Developer"},
+		{filepath.Join("free", "index.html"), "Best Free &amp; Zero-Cost Tools"},
+	}
+	for _, hc := range hubChecks {
+		b, err := os.ReadFile(filepath.Join(outDir, hc.rel))
+		if err != nil {
+			t.Errorf("read %s: %v", hc.rel, err)
+			continue
+		}
+		if !strings.Contains(string(b), hc.want) {
+			t.Errorf("%s missing expected %q", hc.rel, hc.want)
+		}
 	}
 
 	// Verify curated stack page contains stack title, CollectionPage JSON-LD, and Save Stack button
@@ -677,5 +707,52 @@ func TestGitHubHealthSignals(t *testing.T) {
 	}
 	if !strings.Contains(string(caddyHTML), "Archived") {
 		t.Errorf("expected Archived badge on caddy page")
+	}
+}
+
+func TestUpdateReadmeCatalog(t *testing.T) {
+	tempDir := t.TempDir()
+	outDir := t.TempDir()
+	readmePath := filepath.Join(tempDir, "README.md")
+	initial := "# ToolVane\n\nIntro paragraph.\n\n## Catalog\n\n<!-- TOOLVANE:CATALOG:START -->\nold placeholder\n<!-- TOOLVANE:CATALOG:END -->\n\nFooter notes.\n"
+	if err := os.WriteFile(readmePath, []byte(initial), 0644); err != nil {
+		t.Fatalf("write temp README: %v", err)
+	}
+
+	rootDir := filepath.Join("..", "..")
+	if _, err := runBuild(buildConfig{
+		DataDir:      filepath.Join(rootDir, "data", "tools"),
+		StatsPath:    filepath.Join(rootDir, "data", "github-stats.json"),
+		VerifiedPath: filepath.Join(rootDir, "data", "verified-badges.json"),
+		StacksDir:    filepath.Join(rootDir, "data", "stacks"),
+		TemplatesDir: filepath.Join(rootDir, "templates"),
+		StaticDir:    filepath.Join(rootDir, "static"),
+		OutDir:       outDir,
+		BaseURL:      "https://toolvane.example.com",
+		IndexNowKey:  defaultIndexNowKey,
+		UpdateReadme: true,
+		ReadmePath:   readmePath,
+	}); err != nil {
+		t.Fatalf("runBuild with UpdateReadme failed: %v", err)
+	}
+
+	updatedBytes, err := os.ReadFile(readmePath)
+	if err != nil {
+		t.Fatalf("read updated README: %v", err)
+	}
+	updated := string(updatedBytes)
+	for _, want := range []string{
+		"Intro paragraph.",
+		"Footer notes.",
+		"curated tools** across",
+		"| Tool | Pricing | Highlights | Summary |",
+		"[Bruno](https://www.usebruno.com)",
+	} {
+		if !strings.Contains(updated, want) {
+			t.Errorf("updated README missing %q", want)
+		}
+	}
+	if strings.Contains(updated, "old placeholder") {
+		t.Errorf("updated README still contains old placeholder text")
 	}
 }

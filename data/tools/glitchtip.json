@@ -1,0 +1,23 @@
+{
+    "name":  "GlitchTip",
+    "slug":  "glitchtip",
+    "url":  "https://glitchtip.com",
+    "tagline":  "Lightweight open-source error tracking and uptime platform compatible with Sentry SDKs.",
+    "description":  "GlitchTip accepts standard Sentry SDK error events in a simpler Django/Postgres stack with lower RAM overhead, performance monitoring, and webhook alerts.",
+    "category":  "Analytics",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://gitlab.com/glitchtip/glitchtip-backend",
+    "tags":  [
+                 "monitoring",
+                 "errors",
+                 "self-hosted",
+                 "devops"
+             ],
+    "alternatives_to":  [
+                            "Sentry",
+                            "Bugsnag"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

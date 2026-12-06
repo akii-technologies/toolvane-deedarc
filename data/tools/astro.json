@@ -1,0 +1,23 @@
+{
+    "name":  "Astro",
+    "slug":  "astro",
+    "url":  "https://astro.build",
+    "tagline":  "Content-focused web framework shipping zero client JavaScript by default with Islands architecture.",
+    "description":  "Astro renders fast static and hybrid sites using your favorite UI components while stripping unnecessary client JavaScript through partial hydration islands for top Core Web Vitals.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/withastro/astro",
+    "tags":  [
+                 "framework",
+                 "static-site",
+                 "frontend",
+                 "seo"
+             ],
+    "alternatives_to":  [
+                            "Next.js",
+                            "Gatsby"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

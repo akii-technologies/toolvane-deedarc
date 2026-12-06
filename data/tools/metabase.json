@@ -1,0 +1,23 @@
+{
+    "name":  "Metabase",
+    "slug":  "metabase",
+    "url":  "https://www.metabase.com",
+    "tagline":  "Open-source business intelligence and self-hosted SQL dashboard builder for teams.",
+    "description":  "Metabase lets anyone explore Postgres, MySQL, ClickHouse, or BigQuery data visually, build interactive charts, and schedule automated Slack or email reports.",
+    "category":  "Analytics",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/metabase/metabase",
+    "tags":  [
+                 "analytics",
+                 "bi",
+                 "sql",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Looker",
+                            "Tableau"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

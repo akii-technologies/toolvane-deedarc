@@ -1,0 +1,23 @@
+{
+    "name":  "Forgejo",
+    "slug":  "forgejo",
+    "url":  "https://forgejo.org",
+    "tagline":  "Community-governed, lightweight self-hosted Git software forge focused on independence.",
+    "description":  "Forgejo is an open, democratic soft fork of Gitea maintained by Codeberg contributors, delivering full Git hosting, federated features, Actions runners, and predictable community releases.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://codeberg.org/forgejo/forgejo",
+    "tags":  [
+                 "git",
+                 "self-hosted",
+                 "privacy",
+                 "go"
+             ],
+    "alternatives_to":  [
+                            "GitHub",
+                            "GitLab"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

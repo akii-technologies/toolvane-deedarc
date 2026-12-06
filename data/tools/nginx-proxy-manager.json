@@ -1,0 +1,23 @@
+{
+    "name":  "Nginx Proxy Manager",
+    "slug":  "nginx-proxy-manager",
+    "url":  "https://nginxproxymanager.com",
+    "tagline":  "Simple web UI for managing Nginx reverse proxies and automatic Let\u0027s Encrypt SSL certs.",
+    "description":  "Nginx Proxy Manager wraps Nginx in a clean Docker-ready dashboard so homelabbers and ops teams can expose services with wildcard HTTPS certificates and access lists in minutes.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/NginxProxyManager/nginx-proxy-manager",
+    "tags":  [
+                 "proxy",
+                 "ssl",
+                 "docker",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Cloudflare Tunnel",
+                            "HAProxy"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

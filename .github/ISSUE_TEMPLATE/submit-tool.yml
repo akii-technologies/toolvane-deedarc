@@ -66,6 +66,7 @@ body:
         - Utilities
         - DevOps
         - Analytics
+        - Security & Privacy
         - Education
     validations:
       required: true

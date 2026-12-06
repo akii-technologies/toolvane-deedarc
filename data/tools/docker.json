@@ -1,0 +1,23 @@
+{
+    "name":  "Docker Engine",
+    "slug":  "docker",
+    "url":  "https://www.docker.com",
+    "tagline":  "Industry-standard containerization runtime and CLI for packaging reproducible apps.",
+    "description":  "Docker packages applications and dependencies into portable OCI containers with Docker Compose orchestration, registry tooling, and consistent local-to-production environments.",
+    "category":  "DevOps",
+    "pricing":  "Freemium",
+    "open_source":  true,
+    "repo_url":  "https://github.com/moby/moby",
+    "tags":  [
+                 "docker",
+                 "containers",
+                 "devops",
+                 "cli"
+             ],
+    "alternatives_to":  [
+                            "Podman",
+                            "VirtualBox"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

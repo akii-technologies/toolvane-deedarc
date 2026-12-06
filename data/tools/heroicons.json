@@ -1,0 +1,23 @@
+{
+    "name":  "Heroicons",
+    "slug":  "heroicons",
+    "url":  "https://heroicons.com",
+    "tagline":  "Hand-crafted MIT-licensed outline and solid SVG icons by the makers of Tailwind CSS.",
+    "description":  "Heroicons provides pixel-consistent 16px, 20px, and 24px SVG icons ready to copy directly into HTML, Tailwind templates, React, or Vue projects.",
+    "category":  "Design",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/tailwindlabs/heroicons",
+    "tags":  [
+                 "icons",
+                 "svg",
+                 "tailwind",
+                 "ui"
+             ],
+    "alternatives_to":  [
+                            "Font Awesome",
+                            "Noun Project"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

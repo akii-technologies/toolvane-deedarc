@@ -1,0 +1,23 @@
+{
+    "name":  "Gitea",
+    "slug":  "gitea",
+    "url":  "https://about.gitea.com",
+    "tagline":  "Lightweight self-hosted Git forge in Go with issues, pull requests, packages, and CI Actions.",
+    "description":  "Gitea runs an entire Git collaboration server, issue tracker, package registry, and Actions runner inside a single low-memory Go binary ideal for small servers and Raspberry Pis.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/go-gitea/gitea",
+    "tags":  [
+                 "git",
+                 "self-hosted",
+                 "go",
+                 "ci"
+             ],
+    "alternatives_to":  [
+                            "GitHub",
+                            "GitLab"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

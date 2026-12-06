@@ -1,0 +1,23 @@
+{
+    "name":  "Anytype",
+    "slug":  "anytype",
+    "url":  "https://anytype.io",
+    "tagline":  "Encrypted, peer-to-peer local-first workspace for notes, objects, and personal wikis.",
+    "description":  "Anytype stores structured notes and object graphs locally with end-to-end encryption and P2P local sync so your knowledge base stays fast even offline.",
+    "category":  "Productivity",
+    "pricing":  "Free",
+    "open_source":  true,
+    "repo_url":  "https://github.com/anyproto/anytype-ts",
+    "tags":  [
+                 "notes",
+                 "privacy",
+                 "local-first",
+                 "encrypted"
+             ],
+    "alternatives_to":  [
+                            "Notion",
+                            "Obsidian"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

@@ -329,6 +329,49 @@ type SubmitPageData struct {
 	Categories []Category
 }
 
+// AlternativesIndexPageData feeds templates/alternatives-index.html + base.html.
+type AlternativesIndexPageData struct {
+	Site         SiteConfig
+	Meta         PageMeta
+	JSONLD       template.HTML
+	Alternatives []AlternativeGroup
+	Categories   []Category
+}
+
+// CompareIndexPageData feeds templates/compare-index.html + base.html.
+type CompareIndexPageData struct {
+	Site        SiteConfig
+	Meta        PageMeta
+	JSONLD      template.HTML
+	Comparisons []Comparison
+	TotalTools  int
+	Categories  []Category
+}
+
+// TagsIndexPageData feeds templates/tags-index.html + base.html.
+type TagsIndexPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
+	Tags       []TagGroup
+	Categories []Category
+}
+
+// CollectionPageData feeds templates/collection.html (/open-source/, /free/) + base.html.
+type CollectionPageData struct {
+	Site        SiteConfig
+	Meta        PageMeta
+	JSONLD      template.HTML
+	Slug        string
+	Breadcrumb  string
+	Badge       string
+	Heading     string
+	Description string
+	TotalCount  int
+	Tools       []Tool
+	Categories  []Category
+}
+
 // StackPageData feeds templates/stack.html + base.html.
 type StackPageData struct {
 	Site          SiteConfig
@@ -444,20 +487,26 @@ type buildConfig struct {
 	RepoURL      string
 	IndexNowKey  string
 	ValidateOnly bool
+	UpdateReadme bool
+	ReadmePath   string
 }
 
 type pageTemplates struct {
-	Index       *template.Template
-	Tool        *template.Template
-	Category    *template.Template
-	Alternative *template.Template
-	Compare     *template.Template
-	StacksIndex *template.Template
-	Stack       *template.Template
-	Tag         *template.Template
-	Changelog   *template.Template
-	Submit      *template.Template
-	NotFound    *template.Template
+	Index             *template.Template
+	Tool              *template.Template
+	Category          *template.Template
+	Alternative       *template.Template
+	AlternativesIndex *template.Template
+	Compare           *template.Template
+	CompareIndex      *template.Template
+	StacksIndex       *template.Template
+	Stack             *template.Template
+	TagsIndex         *template.Template
+	Tag               *template.Template
+	Collection        *template.Template
+	Changelog         *template.Template
+	Submit            *template.Template
+	NotFound          *template.Template
 }
 
 type buildStats struct {
@@ -492,6 +541,8 @@ func main() {
 	flag.StringVar(&cfg.BaseURL, "base-url", defaultBaseURL, "Canonical base URL for sitemap and meta tags")
 	flag.StringVar(&cfg.IndexNowKey, "indexnow-key", defaultIndexNow, "IndexNow API key written to <out>/<key>.txt (empty to skip)")
 	flag.BoolVar(&cfg.ValidateOnly, "validate-only", false, "Validate tool JSON files without writing output")
+	flag.BoolVar(&cfg.UpdateReadme, "update-readme", false, "Regenerate curated tool catalog inside README.md")
+	flag.StringVar(&cfg.ReadmePath, "readme", "README.md", "Path to README.md when -update-readme is enabled")
 	flag.Parse()
 
 	cfg.RepoURL = "https://github.com/raihaninfo/toolvane"
@@ -934,6 +985,146 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		return stats, err
 	}
 
+	// Render hub index pages: /alternatives/, /compare/, /tags/
+	altIndexJSONLD, err := buildAlternativesIndexJSONLD(site, alternatives)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for alternatives index: %w", err)
+	}
+	if err := renderPage(tmpls.AlternativesIndex, filepath.Join(cfg.OutDir, "alternatives", "index.html"), AlternativesIndexPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        fmt.Sprintf("Open-Source & Free Alternatives Directory (%d Guides) | ToolVane", len(alternatives)),
+			Description:  "Browse free, open-source, and self-hosted alternatives to commercial developer, design, AI, and productivity software.",
+			CanonicalURL: site.BaseURL + "/alternatives/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "Alternatives Directory on ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:       altIndexJSONLD,
+		Alternatives: alternatives,
+		Categories:   categories,
+	}); err != nil {
+		return stats, err
+	}
+
+	cmpIndexJSONLD, err := buildCompareIndexJSONLD(site, comparisons)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for compare index: %w", err)
+	}
+	if err := renderPage(tmpls.CompareIndex, filepath.Join(cfg.OutDir, "compare", "index.html"), CompareIndexPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        fmt.Sprintf("Compare Tools Side-by-Side (%d Pre-Built + Interactive Picker) | ToolVane", len(comparisons)),
+			Description:  "Compare any two curated developer, AI, DevOps, or design tools side-by-side by pricing, license, GitHub stars, and repo health.",
+			CanonicalURL: site.BaseURL + "/compare/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "Compare Tools on ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:      cmpIndexJSONLD,
+		Comparisons: comparisons,
+		TotalTools:  len(tools),
+		Categories:  categories,
+	}); err != nil {
+		return stats, err
+	}
+
+	tagsIndexJSONLD, err := buildTagsIndexJSONLD(site, tags)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for tags index: %w", err)
+	}
+	if err := renderPage(tmpls.TagsIndex, filepath.Join(cfg.OutDir, "tags", "index.html"), TagsIndexPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        fmt.Sprintf("Browse Tools by Tag (%d Topic Tags) | ToolVane", len(tags)),
+			Description:  "Discover curated tools grouped by technology, self-hosting, workflow, and architecture tags.",
+			CanonicalURL: site.BaseURL + "/tags/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "Browse Tags on ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:     tagsIndexJSONLD,
+		Tags:       tags,
+		Categories: categories,
+	}); err != nil {
+		return stats, err
+	}
+
+	// Render dedicated SEO collection pages: /open-source/ and /free/
+	openSourceTools := make([]Tool, 0, openSourceCount)
+	freeTools := make([]Tool, 0, len(tools))
+	for _, t := range tools {
+		if t.OpenSource {
+			openSourceTools = append(openSourceTools, t)
+		}
+		if t.Pricing == "Free" || t.Pricing == "Open Source" {
+			freeTools = append(freeTools, t)
+		}
+	}
+
+	collections := []struct {
+		slug        string
+		breadcrumb  string
+		badge       string
+		heading     string
+		title       string
+		description string
+		items       []Tool
+	}{
+		{
+			slug:        "open-source",
+			breadcrumb:  "Open Source",
+			badge:       fmt.Sprintf("%d Open-Source Projects", len(openSourceTools)),
+			heading:     "Best Open-Source Developer & Privacy Tools",
+			title:       fmt.Sprintf("Best Open-Source Developer & Self-Hosted Tools (%d Listed) | ToolVane", len(openSourceTools)),
+			description: "Curated open-source developer tools, DevOps platforms, AI utilities, and privacy software with transparent GitHub/GitLab repositories.",
+			items:       openSourceTools,
+		},
+		{
+			slug:        "free",
+			breadcrumb:  "Free Tools",
+			badge:       fmt.Sprintf("%d Free & Open-Source Picks", len(freeTools)),
+			heading:     "Best Free & Zero-Cost Tools",
+			title:       fmt.Sprintf("Best Free & Zero-Cost Developer Tools (%d Listed) | ToolVane", len(freeTools)),
+			description: "Zero-cost web utilities, open-source software, and developer tools you can use without paid subscriptions.",
+			items:       freeTools,
+		},
+	}
+
+	for _, col := range collections {
+		colURL := fmt.Sprintf("%s/%s/", site.BaseURL, col.slug)
+		colJSONLD, err := buildCollectionJSONLD(site, col.breadcrumb, col.heading, col.description, colURL, col.items)
+		if err != nil {
+			return stats, fmt.Errorf("build JSON-LD for %s: %w", col.slug, err)
+		}
+		if err := renderPage(tmpls.Collection, filepath.Join(cfg.OutDir, col.slug, "index.html"), CollectionPageData{
+			Site: site,
+			Meta: PageMeta{
+				Title:        col.title,
+				Description:  col.description,
+				CanonicalURL: colURL,
+				OGType:       "website",
+				OGImage:      ogImageURL,
+				OGImageAlt:   col.heading,
+				Robots:       defaultRobots,
+			},
+			JSONLD:      colJSONLD,
+			Slug:        col.slug,
+			Breadcrumb:  col.breadcrumb,
+			Badge:       col.badge,
+			Heading:     col.heading,
+			Description: col.description,
+			TotalCount:  len(col.items),
+			Tools:       col.items,
+			Categories:  categories,
+		}); err != nil {
+			return stats, err
+		}
+	}
+
 	// Render styled 404 page: dist/404.html
 	notFoundData := NotFoundPageData{
 		Site: site,
@@ -1027,6 +1218,16 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 `
 	if err := os.WriteFile(filepath.Join(cfg.OutDir, "_headers"), []byte(headers), 0644); err != nil {
 		return stats, fmt.Errorf("write _headers: %w", err)
+	}
+
+	if cfg.UpdateReadme {
+		readmePath := strings.TrimSpace(cfg.ReadmePath)
+		if readmePath == "" {
+			readmePath = "README.md"
+		}
+		if err := updateReadmeCatalog(readmePath, site, tools, categories, stacks); err != nil {
+			return stats, err
+		}
 	}
 
 	stats.Elapsed = time.Since(start)
@@ -1431,9 +1632,19 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 		return pt, fmt.Errorf("parse alternative template: %w", err)
 	}
 
+	pt.AlternativesIndex, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "alternatives-index.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse alternatives-index template: %w", err)
+	}
+
 	pt.Compare, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "compare.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse compare template: %w", err)
+	}
+
+	pt.CompareIndex, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "compare-index.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse compare-index template: %w", err)
 	}
 
 	pt.StacksIndex, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "stacks.html"))
@@ -1446,9 +1657,19 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 		return pt, fmt.Errorf("parse stack template: %w", err)
 	}
 
+	pt.TagsIndex, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "tags-index.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse tags-index template: %w", err)
+	}
+
 	pt.Tag, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "tag.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse tag template: %w", err)
+	}
+
+	pt.Collection, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "collection.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse collection template: %w", err)
 	}
 
 	pt.Changelog, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "changelog.html"))
@@ -1501,6 +1722,8 @@ func categoryGradient(catSlug string) string {
 		return "from-rose-600 to-pink-500"
 	case "devops":
 		return "from-slate-700 to-indigo-600"
+	case "security-privacy":
+		return "from-emerald-700 to-cyan-600"
 	default:
 		return "from-indigo-600 to-cyan-500"
 	}
@@ -1522,6 +1745,8 @@ func categoryDescription(name string, count int) string {
 		return fmt.Sprintf("Run %d local AI and machine learning tools to host open-weight LLMs and chat interfaces with full privacy.", count)
 	case "devops":
 		return fmt.Sprintf("Deploy and manage infrastructure with %d open-source DevOps platforms, reverse proxies, and self-hosting tools.", count)
+	case "security-privacy":
+		return fmt.Sprintf("Protect credentials, vaults, and encrypted files with %d open-source security and privacy tools.", count)
 	default:
 		return fmt.Sprintf("Browse %d curated %s tools vetted and compiled on ToolVane.", count, name)
 	}
@@ -2435,6 +2660,135 @@ func buildSubmitJSONLD(site SiteConfig) (template.HTML, error) {
 	return buildJSONLDScript(graph)
 }
 
+func buildAlternativesIndexJSONLD(site SiteConfig, alternatives []AlternativeGroup) (template.HTML, error) {
+	items := make([]map[string]any, 0, len(alternatives))
+	for i, alt := range alternatives {
+		items = append(items, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     alt.Name + " Alternatives",
+			"url":      alt.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Alternatives", "item": site.BaseURL + "/alternatives/"},
+				},
+			},
+			{
+				"@type":           "CollectionPage",
+				"name":            "Open-Source & Free Alternatives Directory",
+				"url":             site.BaseURL + "/alternatives/",
+				"numberOfItems":   len(alternatives),
+				"mainEntity":      map[string]any{"@type": "ItemList", "itemListElement": items},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildCompareIndexJSONLD(site SiteConfig, comparisons []Comparison) (template.HTML, error) {
+	items := make([]map[string]any, 0, len(comparisons))
+	for i, cmp := range comparisons {
+		items = append(items, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     cmp.Title,
+			"url":      cmp.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Compare", "item": site.BaseURL + "/compare/"},
+				},
+			},
+			{
+				"@type":         "CollectionPage",
+				"name":          "Compare Developer & Open-Source Tools",
+				"url":           site.BaseURL + "/compare/",
+				"numberOfItems": len(comparisons),
+				"mainEntity":    map[string]any{"@type": "ItemList", "itemListElement": items},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildTagsIndexJSONLD(site SiteConfig, tags []TagGroup) (template.HTML, error) {
+	items := make([]map[string]any, 0, len(tags))
+	for i, tg := range tags {
+		items = append(items, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     "#" + tg.Name,
+			"url":      tg.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Tags", "item": site.BaseURL + "/tags/"},
+				},
+			},
+			{
+				"@type":         "CollectionPage",
+				"name":          "Browse Tools by Tag",
+				"url":           site.BaseURL + "/tags/",
+				"numberOfItems": len(tags),
+				"mainEntity":    map[string]any{"@type": "ItemList", "itemListElement": items},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildCollectionJSONLD(site SiteConfig, breadcrumb, heading, description, pageURL string, tools []Tool) (template.HTML, error) {
+	items := make([]map[string]any, 0, len(tools))
+	for i, t := range tools {
+		items = append(items, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     t.Name,
+			"url":      t.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": breadcrumb, "item": pageURL},
+				},
+			},
+			{
+				"@type":         "CollectionPage",
+				"name":          heading,
+				"description":   description,
+				"url":           pageURL,
+				"numberOfItems": len(tools),
+				"mainEntity":    map[string]any{"@type": "ItemList", "itemListElement": items},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
 func pageRelURL(page int) string {
 	if page <= 1 {
 		return "/"
@@ -2581,6 +2935,11 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	b.WriteString("## Machine-Readable Endpoints & Utilities\n\n")
 	fmt.Fprintf(&b, "- [Full JSON API Catalog](%s/api/tools.json): All %d curated tools and categories in structured JSON.\n", site.BaseURL, len(tools))
 	fmt.Fprintf(&b, "- [Search Index JSON](%s/search-index.json): Compact client search index.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Open Source Tools](%s/open-source/): Curated open-source projects.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Free Tools](%s/free/): Zero-cost and open-source tools.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Alternatives Directory](%s/alternatives/): Free replacements for commercial tools.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Compare Tools](%s/compare/): Interactive side-by-side matrix and guides.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Browse Tags](%s/tags/): Topic archives across the directory.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Submit a Tool](%s/submit/): Interactive tool submission builder.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Changelog](%s/changelog/): Chronological additions timeline.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [RSS Feed](%s/rss.xml): Latest curated tool additions.\n", site.BaseURL)
@@ -2643,7 +3002,7 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 	if len(stacks) > 0 {
 		stackURLs = 1 + len(stacks)
 	}
-	urls := make([]SitemapURL, 0, 3+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
+	urls := make([]SitemapURL, 0, 8+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
 
 	for _, t := range tools {
 		if t.SubmittedAt > latestDate {
@@ -2657,6 +3016,36 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 			LastMod:    latestDate,
 			ChangeFreq: "daily",
 			Priority:   "1.0",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/open-source/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.9",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/free/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.9",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/alternatives/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.85",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/compare/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.85",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/tags/",
+			LastMod:    latestDate,
+			ChangeFreq: "weekly",
+			Priority:   "0.8",
 		},
 		SitemapURL{
 			Loc:        baseURL + "/changelog/",
@@ -2914,4 +3303,88 @@ func copyStaticAssets(srcDir, dstDir string) error {
 		}
 		return os.WriteFile(target, data, 0644)
 	})
+}
+
+const (
+	readmeCatalogStart = "<!-- TOOLVANE:CATALOG:START -->"
+	readmeCatalogEnd   = "<!-- TOOLVANE:CATALOG:END -->"
+)
+
+func escapeMDCell(s string) string {
+	s = strings.ReplaceAll(s, "|", `\|`)
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.TrimSpace(s)
+}
+
+func updateReadmeCatalog(readmePath string, site SiteConfig, tools []Tool, categories []Category, stacks []Stack) error {
+	raw, err := os.ReadFile(readmePath)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", readmePath, err)
+	}
+	content := string(raw)
+	startIdx := strings.Index(content, readmeCatalogStart)
+	endIdx := strings.Index(content, readmeCatalogEnd)
+	if startIdx == -1 || endIdx == -1 || endIdx <= startIdx {
+		return fmt.Errorf("%s missing valid %s / %s markers", readmePath, readmeCatalogStart, readmeCatalogEnd)
+	}
+
+	var b strings.Builder
+	b.WriteString(readmeCatalogStart)
+	b.WriteString("\n\n")
+	fmt.Fprintf(&b, "**%d curated tools** across **%d categories** and **%d curated stacks** — explore interactively at [%s](%s).\n\n",
+		len(tools), len(categories), len(stacks), strings.TrimPrefix(strings.TrimPrefix(site.BaseURL, "https://"), "http://"), site.BaseURL)
+	fmt.Fprintf(&b, "Quick links: [Open Source](%s/open-source/) · [Free Tools](%s/free/) · [Stacks](%s/stacks/) · [Alternatives](%s/alternatives/) · [Compare](%s/compare/) · [Tags](%s/tags/) · [Changelog](%s/changelog/) · [Submit a Tool](%s/submit/)\n\n",
+		site.BaseURL, site.BaseURL, site.BaseURL, site.BaseURL, site.BaseURL, site.BaseURL, site.BaseURL, site.BaseURL)
+
+	b.WriteString("### Contents\n\n")
+	for _, c := range categories {
+		fmt.Fprintf(&b, "- [%s (%d)](#%s)\n", c.Name, c.Count, c.Slug)
+	}
+
+	for _, c := range categories {
+		fmt.Fprintf(&b, "\n### %s\n\n", c.Name)
+		b.WriteString("| Tool | Pricing | Highlights | Summary |\n")
+		b.WriteString("| --- | --- | --- | --- |\n")
+
+		sortedTools := make([]Tool, len(c.Tools))
+		copy(sortedTools, c.Tools)
+		sort.Slice(sortedTools, func(i, j int) bool {
+			return strings.ToLower(sortedTools[i].Name) < strings.ToLower(sortedTools[j].Name)
+		})
+
+		for _, t := range sortedTools {
+			highlights := make([]string, 0, 3)
+			if t.StarsFormatted != "" {
+				highlights = append(highlights, "★ "+t.StarsFormatted)
+			}
+			if t.License != "" {
+				highlights = append(highlights, t.License)
+			} else if t.OpenSource {
+				highlights = append(highlights, "OSS")
+			}
+			if t.Verified {
+				highlights = append(highlights, "Verified")
+			}
+			hlText := strings.Join(highlights, " · ")
+			if hlText == "" {
+				hlText = "—"
+			}
+			fmt.Fprintf(&b, "| [%s](%s) ([details](%s)) | %s | %s | %s |\n",
+				escapeMDCell(t.Name),
+				t.URL,
+				t.CanonicalURL,
+				escapeMDCell(t.Pricing),
+				escapeMDCell(hlText),
+				escapeMDCell(t.Tagline),
+			)
+		}
+	}
+
+	b.WriteString("\n")
+	updated := content[:startIdx] + b.String() + content[endIdx:]
+	if err := os.WriteFile(readmePath, []byte(updated), 0644); err != nil {
+		return fmt.Errorf("write %s: %w", readmePath, err)
+	}
+	return nil
 }

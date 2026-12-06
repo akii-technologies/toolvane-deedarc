@@ -1,0 +1,23 @@
+{
+    "name":  "Proton Pass",
+    "slug":  "proton-pass",
+    "url":  "https://proton.me/pass",
+    "tagline":  "Open-source encrypted password manager with built-in hide-my-email aliases and 2FA.",
+    "description":  "Proton Pass protects credentials and notes with audited end-to-end encryption alongside disposable email aliases to block trackers and credential stuffing.",
+    "category":  "Security \u0026 Privacy",
+    "pricing":  "Freemium",
+    "open_source":  true,
+    "repo_url":  "https://github.com/protonpass",
+    "tags":  [
+                 "security",
+                 "passwords",
+                 "privacy",
+                 "encrypted"
+             ],
+    "alternatives_to":  [
+                            "1Password",
+                            "Dashlane"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

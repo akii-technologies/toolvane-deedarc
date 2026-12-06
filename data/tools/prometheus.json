@@ -1,0 +1,23 @@
+{
+    "name":  "Prometheus",
+    "slug":  "prometheus",
+    "url":  "https://prometheus.io",
+    "tagline":  "Cloud-native time-series monitoring system with PromQL querying and pull-based alerts.",
+    "description":  "Prometheus scrapes multi-dimensional time-series metrics from servers, containers, and services, storing them efficiently with flexible PromQL queries and Alertmanager routing.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/prometheus/prometheus",
+    "tags":  [
+                 "monitoring",
+                 "metrics",
+                 "self-hosted",
+                 "devops"
+             ],
+    "alternatives_to":  [
+                            "Datadog",
+                            "CloudWatch"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

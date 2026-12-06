@@ -1,0 +1,23 @@
+{
+    "name":  "Langfuse",
+    "slug":  "langfuse",
+    "url":  "https://langfuse.com",
+    "tagline":  "Open-source LLM engineering platform for prompt versioning, tracing, and evals.",
+    "description":  "Langfuse captures nested traces, token costs, latency metrics, user feedback, and automated evaluations across AI agents with full Docker self-hosting support.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/langfuse/langfuse",
+    "tags":  [
+                 "ai",
+                 "observability",
+                 "llm",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "LangSmith",
+                            "Weights \u0026 Biases"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

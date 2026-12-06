@@ -1,0 +1,15 @@
+{
+    "name":  "Privacy \u0026 Security Vault Stack",
+    "slug":  "privacy-security-vault",
+    "badge":  "Security",
+    "tagline":  "Lock down passwords, encrypt cloud folders, sync devices P2P, and network privately.",
+    "description":  "A zero-trust personal security stack combining open-source password vaults, client-side encryption, peer-to-peer file sync, and private WireGuard networking.",
+    "tools":  [
+                  "bitwarden",
+                  "keepassxc",
+                  "cryptomator",
+                  "syncthing",
+                  "localsend",
+                  "tailscale"
+              ]
+}

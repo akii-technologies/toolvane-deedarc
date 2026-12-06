@@ -1,0 +1,23 @@
+{
+    "name":  "Inkscape",
+    "slug":  "inkscape",
+    "url":  "https://inkscape.org",
+    "tagline":  "Professional open-source vector graphics editor built natively on the SVG standard.",
+    "description":  "Inkscape creates crisp icons, logos, illustrations, and print layouts with Bezier curves, node editing, boolean paths, and clean SVG export without subscription fees.",
+    "category":  "Design",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://gitlab.com/inkscape/inkscape",
+    "tags":  [
+                 "svg",
+                 "vector",
+                 "design",
+                 "illustration"
+             ],
+    "alternatives_to":  [
+                            "Adobe Illustrator",
+                            "CorelDRAW"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

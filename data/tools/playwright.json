@@ -1,0 +1,23 @@
+{
+    "name":  "Playwright",
+    "slug":  "playwright",
+    "url":  "https://playwright.dev",
+    "tagline":  "Reliable cross-browser end-to-end testing and automation for Chromium, Firefox, and WebKit.",
+    "description":  "Playwright automates real browser engines with auto-waiting selectors, network interception, trace viewer debugging, and parallel CI execution across Linux, macOS, and Windows.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/microsoft/playwright",
+    "tags":  [
+                 "testing",
+                 "automation",
+                 "browser",
+                 "ci"
+             ],
+    "alternatives_to":  [
+                            "Cypress",
+                            "Selenium"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

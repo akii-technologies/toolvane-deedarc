@@ -1,0 +1,23 @@
+{
+    "name":  "ComfyUI",
+    "slug":  "comfyui",
+    "url":  "https://www.comfy.org",
+    "tagline":  "Powerful node-based workflow engine for local Stable Diffusion, Flux, and video AI models.",
+    "description":  "ComfyUI gives creators granular node-graph control over open-weight image and video generation pipelines locally with smart VRAM caching and shareable JSON workflows.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/comfyanonymous/ComfyUI",
+    "tags":  [
+                 "ai",
+                 "image",
+                 "local-first",
+                 "workflows"
+             ],
+    "alternatives_to":  [
+                            "Midjourney",
+                            "Adobe Firefly"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

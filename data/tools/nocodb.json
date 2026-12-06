@@ -1,0 +1,23 @@
+{
+    "name":  "NocoDB",
+    "slug":  "nocodb",
+    "url":  "https://nocodb.com",
+    "tagline":  "Open-source Airtable alternative turning Postgres or MySQL into smart spreadsheets.",
+    "description":  "NocoDB connects to your existing SQL databases and creates collaborative grid, gallery, form, and kanban views with instant REST APIs and role-based access.",
+    "category":  "Productivity",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/nocodb/nocodb",
+    "tags":  [
+                 "database",
+                 "spreadsheet",
+                 "self-hosted",
+                 "api"
+             ],
+    "alternatives_to":  [
+                            "Airtable",
+                            "Smartsheet"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

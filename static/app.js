@@ -444,6 +444,8 @@
     var shelfBannerTitle = document.getElementById("shelf-banner-title");
     var shelfBannerDesc = document.getElementById("shelf-banner-desc");
     var shareShelfBtn = document.getElementById("share-shelf-btn");
+    var exportShelfMdBtn = document.getElementById("export-shelf-md-btn");
+    var exportShelfJsonBtn = document.getElementById("export-shelf-json-btn");
     var importShelfBtn = document.getElementById("import-shelf-btn");
     var clearShelfBtn = document.getElementById("clear-shelf-btn");
     var sortSelect = document.getElementById("sort-select");
@@ -758,6 +760,9 @@
       }
 
       shelfBanner.classList.remove("hidden");
+      var exportCount = isShared ? state.shelf.length : savedSlugs.size;
+      if (exportShelfMdBtn) exportShelfMdBtn.classList.toggle("hidden", exportCount === 0);
+      if (exportShelfJsonBtn) exportShelfJsonBtn.classList.toggle("hidden", exportCount === 0);
       if (isShared) {
         if (shelfBannerTitle) shelfBannerTitle.textContent = "Shared Tool Shelf (" + state.shelf.length + " tools)";
         if (shelfBannerDesc) shelfBannerDesc.textContent = "Viewing a curated collection shared via link.";
@@ -1109,6 +1114,94 @@
       });
     }
 
+    function getActiveShelfEntries() {
+      var slugList = state.shelf.length > 0 ? state.shelf.slice() : Array.from(loadSavedSlugs());
+      if (!slugList.length) return Promise.resolve([]);
+      return fetchSearchCatalog().then(function (entries) {
+        var source = entries && entries.length ? entries : catalog;
+        var bySlug = {};
+        source.forEach(function (item) {
+          bySlug[item.slug] = item;
+        });
+        return slugList
+          .map(function (slug) {
+            return bySlug[slug];
+          })
+          .filter(Boolean);
+      });
+    }
+
+    if (exportShelfMdBtn) {
+      exportShelfMdBtn.addEventListener("click", function () {
+        getActiveShelfEntries().then(function (items) {
+          if (!items.length) return;
+          var lines = ["## My ToolVane Shelf", ""];
+          items.forEach(function (item) {
+            lines.push(
+              "- **[" +
+                item.name +
+                "](" +
+                item.url +
+                ")** — " +
+                item.tagline +
+                " (`" +
+                item.pricing +
+                "`, " +
+                item.category +
+                ") — [ToolVane](" +
+                window.location.origin +
+                item.path +
+                ")"
+            );
+          });
+          copyToClipboard(lines.join("\n"), function () {
+            var label = exportShelfMdBtn.querySelector("[data-export-md-label]") || exportShelfMdBtn;
+            var orig = exportShelfMdBtn.getAttribute("data-orig-label") || label.textContent;
+            exportShelfMdBtn.setAttribute("data-orig-label", orig);
+            label.textContent = "Copied MD!";
+            if (exportShelfMdBtn._timer) clearTimeout(exportShelfMdBtn._timer);
+            exportShelfMdBtn._timer = setTimeout(function () {
+              label.textContent = orig;
+            }, 2000);
+          });
+        });
+      });
+    }
+
+    if (exportShelfJsonBtn) {
+      exportShelfJsonBtn.addEventListener("click", function () {
+        getActiveShelfEntries().then(function (items) {
+          if (!items.length) return;
+          var payload = {
+            source: window.location.origin,
+            count: items.length,
+            tools: items.map(function (item) {
+              return {
+                name: item.name,
+                slug: item.slug,
+                url: item.url,
+                category: item.category,
+                pricing: item.pricing,
+                open_source: Boolean(item.open_source),
+                tagline: item.tagline,
+                toolvane_url: window.location.origin + item.path,
+              };
+            }),
+          };
+          copyToClipboard(JSON.stringify(payload, null, 2), function () {
+            var label = exportShelfJsonBtn.querySelector("[data-export-json-label]") || exportShelfJsonBtn;
+            var orig = exportShelfJsonBtn.getAttribute("data-orig-label") || label.textContent;
+            exportShelfJsonBtn.setAttribute("data-orig-label", orig);
+            label.textContent = "Copied JSON!";
+            if (exportShelfJsonBtn._timer) clearTimeout(exportShelfJsonBtn._timer);
+            exportShelfJsonBtn._timer = setTimeout(function () {
+              label.textContent = orig;
+            }, 2000);
+          });
+        });
+      });
+    }
+
     if (clearShelfBtn) {
       clearShelfBtn.addEventListener("click", function () {
         state.saved = false;
@@ -1353,10 +1446,14 @@
 
     var quickActions = [
       { title: "All Tools Directory", subtitle: "Browse all curated tools", url: "/" },
+      { title: "Open Source Tools", subtitle: "Browse all open-source software", url: "/open-source/" },
+      { title: "Free Tools", subtitle: "Zero-cost & open-source picks", url: "/free/" },
       { title: "Curated Tool Stacks", subtitle: "Browse hand-picked tool bundles", url: "/stacks/" },
+      { title: "Alternatives Directory", subtitle: "Replacements for paid software", url: "/alternatives/" },
+      { title: "Compare Any 2 Tools", subtitle: "Interactive side-by-side matrix", url: "/compare/" },
+      { title: "Browse Tags", subtitle: "Explore topic & stack tags", url: "/tags/" },
       { title: "Changelog", subtitle: "Latest tools added by date", url: "/changelog/" },
       { title: "Submit a Tool", subtitle: "Interactive JSON & PR generator", url: "/submit/" },
-      { title: "Open Source Tools", subtitle: "Filter OSS tools", url: "/?oss=1" },
       { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
       { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },
       { title: "My Saved Shelf", subtitle: "View bookmarked tools", url: "/?saved=1" },
@@ -1703,6 +1800,178 @@
     updateBuilder();
   }
 
+  // Interactive "Compare Any 2 Tools" picker on /compare/
+  function initComparePicker() {
+    var root = document.getElementById("interactive-compare");
+    if (!root) return;
+
+    var selA = document.getElementById("compare-tool-a");
+    var selB = document.getElementById("compare-tool-b");
+    var swapBtn = document.getElementById("compare-swap-btn");
+    var copyBtn = document.getElementById("compare-copy-url-btn");
+    var resultEl = document.getElementById("compare-result");
+    if (!selA || !selB || !resultEl) return;
+
+    function renderMiniAvatar(entry) {
+      if (entry.logo && /^https?:\/\//i.test(entry.logo)) {
+        return (
+          '<img src="' +
+          escapeHtml(entry.logo) +
+          '" alt="' +
+          escapeHtml(entry.name) +
+          ' logo" class="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800">'
+        );
+      }
+      return (
+        '<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ' +
+        escapeHtml(entry.avatar_gradient || "from-indigo-600 to-cyan-500") +
+        ' text-xs font-extrabold text-white">' +
+        escapeHtml(entry.initials || "TV") +
+        "</div>"
+      );
+    }
+
+    function formatHealth(entry) {
+      if (entry.archived) return "Archived repo";
+      if (entry.active_repo) return "Active" + (entry.pushed_at ? " (" + entry.pushed_at + ")" : "");
+      if (entry.pushed_at) return "Updated " + entry.pushed_at;
+      return "—";
+    }
+
+    function renderComparison(bySlug) {
+      var a = bySlug[selA.value];
+      var b = bySlug[selB.value];
+      if (!a || !b) {
+        resultEl.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Select two tools to compare.</p>';
+        return;
+      }
+
+      if (window.history && typeof window.history.replaceState === "function") {
+        var params = new URLSearchParams(window.location.search);
+        params.set("a", a.slug);
+        params.set("b", b.slug);
+        window.history.replaceState(null, "", window.location.pathname + "?" + params.toString());
+      }
+
+      var rows = [
+        {
+          label: "Category",
+          valA: '<a href="/category/' + escapeHtml(a.category_slug) + '/" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">' + escapeHtml(a.category) + "</a>",
+          valB: '<a href="/category/' + escapeHtml(b.category_slug) + '/" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">' + escapeHtml(b.category) + "</a>",
+        },
+        { label: "Pricing", valA: escapeHtml(a.pricing), valB: escapeHtml(b.pricing) },
+        { label: "Open Source", valA: a.open_source ? "Yes" : "No", valB: b.open_source ? "Yes" : "No" },
+        {
+          label: "GitHub Stars",
+          valA: a.stars && a.stars_formatted ? "&#9733; " + escapeHtml(a.stars_formatted) : "—",
+          valB: b.stars && b.stars_formatted ? "&#9733; " + escapeHtml(b.stars_formatted) : "—",
+        },
+        { label: "License", valA: escapeHtml(a.license || "—"), valB: escapeHtml(b.license || "—") },
+        { label: "Repo Health", valA: escapeHtml(formatHealth(a)), valB: escapeHtml(formatHealth(b)) },
+        {
+          label: "Tags",
+          valA: (a.tags || []).map(function (t) { return "#" + escapeHtml(t); }).join(" "),
+          valB: (b.tags || []).map(function (t) { return "#" + escapeHtml(t); }).join(" "),
+        },
+      ];
+
+      var tableHtml =
+        '<div class="overflow-x-auto"><table class="w-full border-collapse text-left text-sm">' +
+        '<thead><tr class="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60">' +
+        '<th class="w-36 px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Attribute</th>' +
+        [a, b]
+          .map(function (item) {
+            return (
+              '<th class="px-4 py-3"><div class="flex items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-2.5">' +
+              renderMiniAvatar(item) +
+              '<div class="min-w-0"><a href="' +
+              escapeHtml(safeRelPath(item.path)) +
+              '" class="block truncate text-sm font-extrabold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">' +
+              escapeHtml(item.name) +
+              (item.verified ? ' <span class="text-emerald-500" title="Verified">&#10003;</span>' : "") +
+              '</a><span class="block truncate text-xs font-medium text-slate-500 dark:text-slate-400">' +
+              escapeHtml(item.domain) +
+              '</span></div></div><a href="' +
+              escapeHtml(safeHttpUrl(item.url)) +
+              '" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Visit &nearr;</a></div>' +
+              '<p class="mt-2 line-clamp-2 text-xs font-normal text-slate-600 dark:text-slate-300">' +
+              escapeHtml(item.tagline) +
+              "</p></th>"
+            );
+          })
+          .join("") +
+        "</tr></thead><tbody class=\"divide-y divide-slate-100 dark:divide-slate-800\">" +
+        rows
+          .map(function (r) {
+            return (
+              '<tr class="bg-white dark:bg-slate-900"><td class="px-4 py-3 text-xs font-bold text-slate-500 dark:text-slate-400">' +
+              escapeHtml(r.label) +
+              '</td><td class="px-4 py-3 text-sm font-medium text-slate-800 dark:text-slate-200">' +
+              r.valA +
+              '</td><td class="px-4 py-3 text-sm font-medium text-slate-800 dark:text-slate-200">' +
+              r.valB +
+              "</td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>";
+
+      resultEl.innerHTML = tableHtml;
+    }
+
+    fetchSearchCatalog().then(function (entries) {
+      if (!entries || entries.length < 2) {
+        resultEl.innerHTML = '<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Could not load tool catalog.</p>';
+        return;
+      }
+
+      var sorted = entries.slice().sort(function (a, b) {
+        return (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase());
+      });
+      var bySlug = {};
+      sorted.forEach(function (item) {
+        bySlug[item.slug] = item;
+      });
+
+      var optionsHtml = sorted
+        .map(function (item) {
+          return '<option value="' + escapeHtml(item.slug) + '">' + escapeHtml(item.name) + " (" + escapeHtml(item.category) + ")</option>";
+        })
+        .join("");
+
+      selA.innerHTML = optionsHtml;
+      selB.innerHTML = optionsHtml;
+
+      var params = new URLSearchParams(window.location.search);
+      var qA = (params.get("a") || "").trim().toLowerCase();
+      var qB = (params.get("b") || "").trim().toLowerCase();
+      selA.value = bySlug[qA] ? qA : bySlug["bruno"] ? "bruno" : sorted[0].slug;
+      selB.value = bySlug[qB] ? qB : bySlug["hoppscotch"] ? "hoppscotch" : sorted[1].slug;
+
+      selA.addEventListener("change", function () { renderComparison(bySlug); });
+      selB.addEventListener("change", function () { renderComparison(bySlug); });
+
+      if (swapBtn) {
+        swapBtn.addEventListener("click", function () {
+          var tmp = selA.value;
+          selA.value = selB.value;
+          selB.value = tmp;
+          renderComparison(bySlug);
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          copyToClipboard(window.location.href, function () {
+            showCopiedFeedback(copyBtn, "Link Copied!");
+          });
+        });
+      }
+
+      renderComparison(bySlug);
+    });
+  }
+
   var booted = false;
   function boot() {
     if (booted) return;
@@ -1713,6 +1982,7 @@
     initBadgePicker();
     initCommandPalette();
     initSubmitBuilder();
+    initComparePicker();
     initDirectoryFilter();
     if (!document.getElementById("tools-grid")) {
       initSavedShelf(null);

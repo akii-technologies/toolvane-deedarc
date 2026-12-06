@@ -1,0 +1,15 @@
+{
+    "name":  "Open-Source Analytics \u0026 BI Stack",
+    "slug":  "open-source-data-bi",
+    "badge":  "Analytics",
+    "tagline":  "Privacy-first web analytics, product telemetry, and SQL BI dashboards you control.",
+    "description":  "Replace expensive SaaS analytics suites with lightweight cookie-free web metrics, product event tracking, and self-hosted SQL business intelligence.",
+    "tools":  [
+                  "plausible",
+                  "umami",
+                  "posthog",
+                  "metabase",
+                  "apache-superset",
+                  "nocodb"
+              ]
+}

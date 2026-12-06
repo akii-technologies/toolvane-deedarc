@@ -1,0 +1,23 @@
+{
+    "name":  "Bitwarden",
+    "slug":  "bitwarden",
+    "url":  "https://bitwarden.com",
+    "tagline":  "Audited open-source password and passkey manager with zero-knowledge encryption.",
+    "description":  "Bitwarden syncs logins, passkeys, TOTP codes, and secure notes across every browser and OS with open-source audited cryptography and Vaultwarden/self-hosted options.",
+    "category":  "Security \u0026 Privacy",
+    "pricing":  "Freemium",
+    "open_source":  true,
+    "repo_url":  "https://github.com/bitwarden/clients",
+    "tags":  [
+                 "security",
+                 "passwords",
+                 "privacy",
+                 "encrypted"
+             ],
+    "alternatives_to":  [
+                            "1Password",
+                            "LastPass"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

@@ -1,0 +1,23 @@
+{
+    "name":  "VSCodium",
+    "slug":  "vscodium",
+    "url":  "https://vscodium.com",
+    "tagline":  "Community-driven, telemetry-free MIT binary builds of Visual Studio Code.",
+    "description":  "VSCodium compiles the open-source VS Code repository without proprietary Microsoft branding, licensing restrictions, or telemetry tracking while supporting Open VSX extensions.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/VSCodium/vscodium",
+    "tags":  [
+                 "editor",
+                 "privacy",
+                 "typescript",
+                 "open-source"
+             ],
+    "alternatives_to":  [
+                            "VS Code",
+                            "Cursor"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

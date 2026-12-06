@@ -1,0 +1,23 @@
+{
+    "name":  "Blender",
+    "slug":  "blender",
+    "url":  "https://www.blender.org",
+    "tagline":  "Full open-source 3D creation suite for modeling, Cycles rendering, animation, and VFX.",
+    "description":  "Blender empowers designers and studios with industry-grade 3D modeling, sculpting, ray-traced rendering, Grease Pencil 2D animation, and video editing completely free.",
+    "category":  "Design",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/blender/blender",
+    "tags":  [
+                 "3d",
+                 "design",
+                 "animation",
+                 "open-source"
+             ],
+    "alternatives_to":  [
+                            "Maya",
+                            "Cinema 4D"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

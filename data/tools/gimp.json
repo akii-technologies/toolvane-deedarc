@@ -1,0 +1,23 @@
+{
+    "name":  "GIMP",
+    "slug":  "gimp",
+    "url":  "https://www.gimp.org",
+    "tagline":  "Free and open-source raster image editor for photo retouching, layers, and artwork.",
+    "description":  "GIMP delivers non-destructive filters, custom brushes, color management, scripting plugins, and broad file format support across Linux, macOS, and Windows.",
+    "category":  "Design",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://gitlab.gnome.org/GNOME/gimp",
+    "tags":  [
+                 "image",
+                 "design",
+                 "photo-editor",
+                 "open-source"
+             ],
+    "alternatives_to":  [
+                            "Adobe Photoshop",
+                            "Affinity Photo"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

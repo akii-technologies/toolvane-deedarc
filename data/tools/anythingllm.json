@@ -1,0 +1,23 @@
+{
+    "name":  "AnythingLLM",
+    "slug":  "anythingllm",
+    "url":  "https://anythingllm.com",
+    "tagline":  "All-in-one desktop and self-hosted AI workspace for private RAG document chat and agents.",
+    "description":  "AnythingLLM bundles vector databases, local LLM connectors like Ollama, custom no-code AI agents, and multi-user permissions into a single private knowledge workspace.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/Mintplex-Labs/anything-llm",
+    "tags":  [
+                 "ai",
+                 "rag",
+                 "local-llm",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "ChatGPT",
+                            "Perplexity"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

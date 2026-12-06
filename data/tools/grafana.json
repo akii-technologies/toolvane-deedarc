@@ -1,0 +1,23 @@
+{
+    "name":  "Grafana",
+    "slug":  "grafana",
+    "url":  "https://grafana.com",
+    "tagline":  "Open-source observability dashboards for visualizing metrics, logs, and traces.",
+    "description":  "Grafana connects to Prometheus, Loki, Postgres, and dozens of data sources to build real-time infrastructure dashboards, threshold alerts, and incident views.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/grafana/grafana",
+    "tags":  [
+                 "monitoring",
+                 "dashboards",
+                 "observability",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Datadog",
+                            "New Relic"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

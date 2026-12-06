@@ -1,0 +1,23 @@
+{
+    "name":  "Apache Superset",
+    "slug":  "apache-superset",
+    "url":  "https://superset.apache.org",
+    "tagline":  "Modern enterprise-ready open-source data exploration and BI visualization platform.",
+    "description":  "Apache Superset handles large-scale datasets across SQL engines with a rich SQL Lab IDE, 40+ visualization types, role-based access control, and embeddable dashboards.",
+    "category":  "Analytics",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/apache/superset",
+    "tags":  [
+                 "analytics",
+                 "bi",
+                 "sql",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Tableau",
+                            "Power BI"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

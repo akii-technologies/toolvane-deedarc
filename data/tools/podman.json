@@ -1,0 +1,22 @@
+{
+    "name":  "Podman",
+    "slug":  "podman",
+    "url":  "https://podman.io",
+    "tagline":  "Daemonless, rootless OCI container engine with drop-in Docker CLI compatibility.",
+    "description":  "Podman builds and runs OCI containers and Kubernetes-compatible pods without a privileged background daemon, improving Linux host security and systemd integration.",
+    "category":  "DevOps",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/containers/podman",
+    "tags":  [
+                 "containers",
+                 "docker",
+                 "security",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Docker"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

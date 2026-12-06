@@ -1,0 +1,23 @@
+{
+    "name":  "Syncthing",
+    "slug":  "syncthing",
+    "url":  "https://syncthing.net",
+    "tagline":  "Continuous, encrypted peer-to-peer file synchronization across all your devices.",
+    "description":  "Syncthing mirrors folders directly between laptops, servers, and phones over TLS without uploading your data to any central cloud server or paying storage subscriptions.",
+    "category":  "Utilities",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/syncthing/syncthing",
+    "tags":  [
+                 "sync",
+                 "privacy",
+                 "local-first",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "Dropbox",
+                            "Google Drive"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

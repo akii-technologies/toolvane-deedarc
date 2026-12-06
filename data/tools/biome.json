@@ -1,0 +1,23 @@
+{
+    "name":  "Biome",
+    "slug":  "biome",
+    "url":  "https://biomejs.dev",
+    "tagline":  "Fast Rust-powered formatter and linter for JavaScript, TypeScript, JSON, and CSS.",
+    "description":  "Biome unifies code formatting and linting into one zero-config binary written in Rust, replacing Prettier and ESLint pipelines with sub-second diagnostics and consistent style rules.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/biomejs/biome",
+    "tags":  [
+                 "linter",
+                 "formatter",
+                 "rust",
+                 "typescript"
+             ],
+    "alternatives_to":  [
+                            "Prettier",
+                            "ESLint"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

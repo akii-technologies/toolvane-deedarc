@@ -1,0 +1,23 @@
+{
+    "name":  "vLLM",
+    "slug":  "vllm",
+    "url":  "https://docs.vllm.ai",
+    "tagline":  "High-throughput, memory-efficient inference engine for serving open-weight LLMs.",
+    "description":  "vLLM accelerates GPU LLM serving with PagedAttention and continuous batching while exposing an OpenAI-compatible API server for self-hosted AI infrastructure.",
+    "category":  "AI \u0026 ML",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/vllm-project/vllm",
+    "tags":  [
+                 "ai",
+                 "llm",
+                 "inference",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "OpenAI API",
+                            "Together AI"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

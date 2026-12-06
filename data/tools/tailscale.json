@@ -1,0 +1,23 @@
+{
+    "name":  "Tailscale",
+    "slug":  "tailscale",
+    "url":  "https://tailscale.com",
+    "tagline":  "Zero-config WireGuard mesh VPN for connecting devices, homelabs, and private servers.",
+    "description":  "Tailscale builds an encrypted peer-to-peer WireGuard mesh network across laptops, phones, and cloud instances without port forwarding, NAT headaches, or complex firewall rules.",
+    "category":  "DevOps",
+    "pricing":  "Freemium",
+    "open_source":  true,
+    "repo_url":  "https://github.com/tailscale/tailscale",
+    "tags":  [
+                 "vpn",
+                 "networking",
+                 "wireguard",
+                 "self-hosted"
+             ],
+    "alternatives_to":  [
+                            "OpenVPN",
+                            "ZeroTier"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

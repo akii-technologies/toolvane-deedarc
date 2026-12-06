@@ -1,0 +1,23 @@
+{
+    "name":  "Cryptomator",
+    "slug":  "cryptomator",
+    "url":  "https://cryptomator.org",
+    "tagline":  "Open-source client-side file encryption for Google Drive, Dropbox, OneDrive, and USBs.",
+    "description":  "Cryptomator creates a transparent virtual drive that encrypts individual files and folder names with AES before syncing to any cloud storage provider.",
+    "category":  "Security \u0026 Privacy",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/cryptomator/cryptomator",
+    "tags":  [
+                 "security",
+                 "encryption",
+                 "privacy",
+                 "cloud"
+             ],
+    "alternatives_to":  [
+                            "Boxcryptor",
+                            "VeraCrypt"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

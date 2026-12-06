@@ -1,0 +1,23 @@
+{
+    "name":  "Krita",
+    "slug":  "krita",
+    "url":  "https://krita.org",
+    "tagline":  "Free open-source digital painting studio crafted for illustrators and concept artists.",
+    "description":  "Krita features 100+ customizable brush engines, wrap-around textures, vector layers, and 2D animation timelines backed by the KDE community.",
+    "category":  "Design",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/KDE/krita",
+    "tags":  [
+                 "illustration",
+                 "painting",
+                 "design",
+                 "open-source"
+             ],
+    "alternatives_to":  [
+                            "Procreate",
+                            "Clip Studio Paint"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}

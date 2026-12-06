@@ -1,0 +1,23 @@
+{
+    "name":  "Vite",
+    "slug":  "vite",
+    "url":  "https://vite.dev",
+    "tagline":  "Next-generation frontend build tool with instant ESM dev server and Rollup bundling.",
+    "description":  "Vite delivers instant server startup and lightning-fast Hot Module Replacement using native ES modules in development and optimized Rollup bundles for production web apps.",
+    "category":  "Developer Tools",
+    "pricing":  "Open Source",
+    "open_source":  true,
+    "repo_url":  "https://github.com/vitejs/vite",
+    "tags":  [
+                 "bundler",
+                 "frontend",
+                 "javascript",
+                 "build"
+             ],
+    "alternatives_to":  [
+                            "Webpack",
+                            "Parcel"
+                        ],
+    "featured":  false,
+    "submitted_at":  "2026-12-06"
+}
