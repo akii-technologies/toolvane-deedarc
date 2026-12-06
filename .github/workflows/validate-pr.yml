@@ -45,6 +45,11 @@ jobs:
           test -s dist/free/index.html
           test -s dist/changelog/index.html
           test -s dist/submit/index.html
+          test -s dist/about/index.html
+          test -s dist/badges/index.html
+          test -s dist/privacy/index.html
+          test -s dist/terms/index.html
+          test -s dist/contact/index.html
           test -s dist/search-index.json
           test -s dist/api/tools.json
           test -s dist/llms.txt

@@ -1,8 +1,16 @@
 name: Verify ToolVane Badges
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "data/tools/**"
   schedule:
     - cron: "0 5 * * *" # Daily at 05:00 UTC
+  push:
+    branches: [main]
+    paths:
+      - "data/tools/*.json"
   workflow_dispatch:
 
 permissions:

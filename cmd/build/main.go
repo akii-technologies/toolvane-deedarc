@@ -372,6 +372,27 @@ type CollectionPageData struct {
 	Categories  []Category
 }
 
+// AboutPageData feeds templates/about.html + base.html.
+type AboutPageData struct {
+	Site            SiteConfig
+	Meta            PageMeta
+	JSONLD          template.HTML
+	TotalTools      int
+	CategoriesCount int
+	StacksCount     int
+	OpenSourceCount int
+	VerifiedCount   int
+	Categories      []Category
+}
+
+// StaticPageData feeds informational pages (/badges/, /privacy/, /terms/, /contact/) + base.html.
+type StaticPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
+	Categories []Category
+}
+
 // StackPageData feeds templates/stack.html + base.html.
 type StackPageData struct {
 	Site          SiteConfig
@@ -506,6 +527,11 @@ type pageTemplates struct {
 	Collection        *template.Template
 	Changelog         *template.Template
 	Submit            *template.Template
+	About             *template.Template
+	Badges            *template.Template
+	Privacy           *template.Template
+	Terms             *template.Template
+	Contact           *template.Template
 	NotFound          *template.Template
 }
 
@@ -1143,6 +1169,107 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		return stats, err
 	}
 
+	// Render essential site pages: /about/, /badges/, /privacy/, /terms/, /contact/
+	verifiedCount := 0
+	for _, t := range tools {
+		if t.Verified {
+			verifiedCount++
+		}
+	}
+
+	aboutDesc := "Learn about ToolVane, our zero-database Git-based curation model, Go static site generator, and automatic badge verification."
+	aboutJSONLD, err := buildStaticPageJSONLD(site, "AboutPage", "About ToolVane", aboutDesc, "/about/")
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for about: %w", err)
+	}
+	if err := renderPage(tmpls.About, filepath.Join(cfg.OutDir, "about", "index.html"), AboutPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        "About ToolVane — Git-Based Open-Source Directory",
+			Description:  aboutDesc,
+			CanonicalURL: site.BaseURL + "/about/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "About ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:          aboutJSONLD,
+		TotalTools:      len(tools),
+		CategoriesCount: len(categories),
+		StacksCount:     len(stacks),
+		OpenSourceCount: openSourceCount,
+		VerifiedCount:   verifiedCount,
+		Categories:      categories,
+	}); err != nil {
+		return stats, err
+	}
+
+	staticPages := []struct {
+		tmpl        *template.Template
+		slug        string
+		schemaType  string
+		breadcrumb  string
+		title       string
+		description string
+	}{
+		{
+			tmpl:        tmpls.Badges,
+			slug:        "badges",
+			schemaType:  "WebPage",
+			breadcrumb:  "Badges & Verification",
+			title:       "Badges & Verification Guide — Get Verified | ToolVane",
+			description: "Generate Dark, Light, or Auto ToolVane SVG badges and earn a green Verified checkmark automatically on your listing.",
+		},
+		{
+			tmpl:        tmpls.Privacy,
+			slug:        "privacy",
+			schemaType:  "WebPage",
+			breadcrumb:  "Privacy Policy",
+			title:       "Privacy Policy | ToolVane",
+			description: "How ToolVane handles zero-account static browsing, local browser storage preferences, and infrastructure privacy.",
+		},
+		{
+			tmpl:        tmpls.Terms,
+			slug:        "terms",
+			schemaType:  "WebPage",
+			breadcrumb:  "Terms of Use",
+			title:       "Terms of Use | ToolVane",
+			description: "Terms, MIT open-source license scope, submission rules, and trademark guidelines for using ToolVane.",
+		},
+		{
+			tmpl:        tmpls.Contact,
+			slug:        "contact",
+			schemaType:  "ContactPage",
+			breadcrumb:  "Contact",
+			title:       "Contact & Listing Support | ToolVane",
+			description: "Submit a tool, update or remove an existing listing, request verification help, or report bugs on ToolVane.",
+		},
+	}
+
+	for _, sp := range staticPages {
+		relPath := "/" + sp.slug + "/"
+		spJSONLD, err := buildStaticPageJSONLD(site, sp.schemaType, sp.breadcrumb, sp.description, relPath)
+		if err != nil {
+			return stats, fmt.Errorf("build JSON-LD for %s: %w", sp.slug, err)
+		}
+		if err := renderPage(sp.tmpl, filepath.Join(cfg.OutDir, sp.slug, "index.html"), StaticPageData{
+			Site: site,
+			Meta: PageMeta{
+				Title:        sp.title,
+				Description:  sp.description,
+				CanonicalURL: site.BaseURL + relPath,
+				OGType:       "website",
+				OGImage:      ogImageURL,
+				OGImageAlt:   sp.breadcrumb + " on ToolVane",
+				Robots:       defaultRobots,
+			},
+			JSONLD:     spJSONLD,
+			Categories: categories,
+		}); err != nil {
+			return stats, err
+		}
+	}
+
 	// Write dist/search-index.json
 	if err := writeSearchIndex(filepath.Join(cfg.OutDir, "search-index.json"), tools); err != nil {
 		return stats, err
@@ -1680,6 +1807,31 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 	pt.Submit, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "submit.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse submit template: %w", err)
+	}
+
+	pt.About, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "about.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse about template: %w", err)
+	}
+
+	pt.Badges, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "badges.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse badges template: %w", err)
+	}
+
+	pt.Privacy, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "privacy.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse privacy template: %w", err)
+	}
+
+	pt.Terms, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "terms.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse terms template: %w", err)
+	}
+
+	pt.Contact, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "contact.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse contact template: %w", err)
 	}
 
 	pt.NotFound, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "404.html"))
@@ -2789,6 +2941,29 @@ func buildCollectionJSONLD(site SiteConfig, breadcrumb, heading, description, pa
 	return buildJSONLDScript(graph)
 }
 
+func buildStaticPageJSONLD(site SiteConfig, schemaType, name, description, relPath string) (template.HTML, error) {
+	pageURL := site.BaseURL + relPath
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": name, "item": pageURL},
+				},
+			},
+			{
+				"@type":       schemaType,
+				"name":        name + " — ToolVane",
+				"description": description,
+				"url":         pageURL,
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
 func pageRelURL(page int) string {
 	if page <= 1 {
 		return "/"
@@ -2941,6 +3116,11 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	fmt.Fprintf(&b, "- [Compare Tools](%s/compare/): Interactive side-by-side matrix and guides.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Browse Tags](%s/tags/): Topic archives across the directory.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Submit a Tool](%s/submit/): Interactive tool submission builder.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Badges & Verification](%s/badges/): Embeddable SVG badges and automatic verification.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [About](%s/about/): Directory mission, stats, and Git architecture.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Contact](%s/contact/): Updates, removal requests, and support.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Privacy Policy](%s/privacy/): Zero-account static architecture & storage policy.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Terms of Use](%s/terms/): Directory guidelines and MIT license scope.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Changelog](%s/changelog/): Chronological additions timeline.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [RSS Feed](%s/rss.xml): Latest curated tool additions.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Sitemap XML](%s/sitemap.xml): Canonical URL index.\n\n", site.BaseURL)
@@ -3002,7 +3182,7 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 	if len(stacks) > 0 {
 		stackURLs = 1 + len(stacks)
 	}
-	urls := make([]SitemapURL, 0, 8+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
+	urls := make([]SitemapURL, 0, 13+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
 
 	for _, t := range tools {
 		if t.SubmittedAt > latestDate {
@@ -3058,6 +3238,36 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 			LastMod:    latestDate,
 			ChangeFreq: "monthly",
 			Priority:   "0.7",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/badges/",
+			LastMod:    latestDate,
+			ChangeFreq: "monthly",
+			Priority:   "0.7",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/about/",
+			LastMod:    latestDate,
+			ChangeFreq: "monthly",
+			Priority:   "0.6",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/contact/",
+			LastMod:    latestDate,
+			ChangeFreq: "monthly",
+			Priority:   "0.5",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/privacy/",
+			LastMod:    latestDate,
+			ChangeFreq: "yearly",
+			Priority:   "0.4",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/terms/",
+			LastMod:    latestDate,
+			ChangeFreq: "yearly",
+			Priority:   "0.4",
 		},
 	)
 

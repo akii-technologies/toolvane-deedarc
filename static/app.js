@@ -1454,6 +1454,9 @@
       { title: "Browse Tags", subtitle: "Explore topic & stack tags", url: "/tags/" },
       { title: "Changelog", subtitle: "Latest tools added by date", url: "/changelog/" },
       { title: "Submit a Tool", subtitle: "Interactive JSON & PR generator", url: "/submit/" },
+      { title: "Badges & Verification", subtitle: "Generate embeddable Verified badges", url: "/badges/" },
+      { title: "About ToolVane", subtitle: "Mission, stats, and Git architecture", url: "/about/" },
+      { title: "Contact & Support", subtitle: "Updates, removals, or feedback", url: "/contact/" },
       { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
       { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },
       { title: "My Saved Shelf", subtitle: "View bookmarked tools", url: "/?saved=1" },
@@ -1622,12 +1625,52 @@
     });
   }
 
+  function buildBadgeSnippets(baseUrl, slug, mode) {
+    var cleanBase = (baseUrl || "https://vane.toolsaid.com").replace(/\/+$/, "");
+    var cleanSlug = String(slug || "awesome-tool").trim() || "awesome-tool";
+    var toolUrl = cleanBase + "/tool/" + cleanSlug + "/";
+    var darkSrc = cleanBase + "/static/badge.svg";
+    var lightSrc = cleanBase + "/static/badge-light.svg";
+
+    if (mode === "light") {
+      return {
+        toolUrl: toolUrl,
+        previewSrc: "/static/badge-light.svg",
+        markdown: "[![Featured on ToolVane](" + lightSrc + ")](" + toolUrl + ")",
+        html: '<a href="' + toolUrl + '" target="_blank" rel="noopener noreferrer"><img src="' + lightSrc + '" alt="Featured on ToolVane" width="220" height="50" /></a>',
+      };
+    }
+    if (mode === "auto") {
+      var pic =
+        '<a href="' +
+        toolUrl +
+        '" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="' +
+        darkSrc +
+        '" /><img src="' +
+        lightSrc +
+        '" alt="Featured on ToolVane" width="220" height="50" /></picture></a>';
+      return {
+        toolUrl: toolUrl,
+        previewSrc: "/static/badge.svg",
+        markdown: pic,
+        html: pic,
+      };
+    }
+    return {
+      toolUrl: toolUrl,
+      previewSrc: "/static/badge.svg",
+      markdown: "[![Featured on ToolVane](" + darkSrc + ")](" + toolUrl + ")",
+      html: '<a href="' + toolUrl + '" target="_blank" rel="noopener noreferrer"><img src="' + darkSrc + '" alt="Featured on ToolVane" width="220" height="50" /></a>',
+    };
+  }
+
   // Interactive /submit/ JSON, Live Card Preview & Pre-Filled Issue/PR Builder
   function initSubmitBuilder() {
     var container = document.getElementById("submit-builder");
     if (!container) return;
 
     var repoUrl = (container.getAttribute("data-repo-url") || "https://github.com/raihaninfo/toolvane").replace(/\/+$/, "");
+    var baseUrl = (container.getAttribute("data-base-url") || window.location.origin || "https://vane.toolsaid.com").replace(/\/+$/, "");
     var nameEl = document.getElementById("sf-name");
     var slugEl = document.getElementById("sf-slug");
     var urlEl = document.getElementById("sf-url");
@@ -1639,6 +1682,14 @@
     var repoEl = document.getElementById("sf-repo");
     var tagsEl = document.getElementById("sf-tags");
     var altsEl = document.getElementById("sf-alts");
+    var verifyEl = document.getElementById("sf-verify");
+    var verifyPanel = document.getElementById("submit-verify-panel");
+    var verifyToolUrl = document.getElementById("submit-tool-url");
+    var verifyPreview = document.getElementById("submit-badge-preview");
+    var verifyMd = document.getElementById("submit-badge-md");
+    var verifyHtml = document.getElementById("submit-badge-html");
+    var verifyThemeBtns = Array.prototype.slice.call(container.querySelectorAll("[data-submit-badge-theme]"));
+    var verifyTheme = "dark";
 
     var previewEl = document.getElementById("submit-preview-card");
     var jsonOut = document.getElementById("submit-json-output");
@@ -1733,12 +1784,23 @@
           tags: tags,
           pricing: pricing,
           open_source: openSource,
+          verified: Boolean(verifyEl && verifyEl.checked),
           domain: domain,
           path: "/tool/" + slug + "/",
           initials: name.slice(0, 2).toUpperCase(),
           avatar_gradient: "from-indigo-600 to-cyan-500",
           submitted_at: today
         });
+      }
+
+      if (verifyPanel) {
+        var wantVerify = Boolean(verifyEl && verifyEl.checked);
+        verifyPanel.classList.toggle("hidden", !wantVerify);
+        var snippets = buildBadgeSnippets(baseUrl, slug, verifyTheme);
+        if (verifyToolUrl) verifyToolUrl.textContent = snippets.toolUrl;
+        if (verifyPreview) verifyPreview.src = snippets.previewSrc;
+        if (verifyMd) verifyMd.textContent = snippets.markdown;
+        if (verifyHtml) verifyHtml.textContent = snippets.html;
       }
 
       var rawName = (nameEl ? nameEl.value : "").trim();
@@ -1780,6 +1842,13 @@
         iq.set("open_source", openSource ? "true" : "false");
         if (repo) iq.set("repo_url", repo);
         iq.set("tags", tags.join(", "));
+        if (alts.length) iq.set("alternatives_to", alts.join(", "));
+        iq.set(
+          "verify_badge",
+          verifyEl && verifyEl.checked
+            ? "Yes — I added the ToolVane badge on my website or GitHub README"
+            : "No — verify later"
+        );
         issueLink.href = repoUrl + "/issues/new?" + iq.toString();
       }
 
@@ -1791,13 +1860,80 @@
       }
     }
 
-    [nameEl, slugEl, urlEl, taglineEl, descEl, catEl, pricingEl, ossEl, repoEl, tagsEl, altsEl].forEach(function (el) {
+    verifyThemeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        verifyTheme = btn.getAttribute("data-submit-badge-theme") || "dark";
+        verifyThemeBtns.forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.className = active
+            ? "rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white"
+            : "rounded-lg px-2.5 py-1 font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300";
+        });
+        updateBuilder();
+      });
+    });
+
+    [nameEl, slugEl, urlEl, taglineEl, descEl, catEl, pricingEl, ossEl, repoEl, tagsEl, altsEl, verifyEl].forEach(function (el) {
       if (!el) return;
       el.addEventListener("input", updateBuilder);
       el.addEventListener("change", updateBuilder);
     });
 
     updateBuilder();
+  }
+
+  // Standalone Badge Generator on /badges/
+  function initBadgesGenerator() {
+    var root = document.getElementById("badges-generator");
+    if (!root) return;
+
+    var baseUrl = (root.getAttribute("data-base-url") || window.location.origin || "https://vane.toolsaid.com").replace(/\/+$/, "");
+    var slugInput = document.getElementById("badge-slug-input");
+    var previewLight = document.getElementById("badge-gen-preview-light");
+    var previewDark = document.getElementById("badge-gen-preview-dark");
+    var mdEl = document.getElementById("badge-gen-md");
+    var htmlEl = document.getElementById("badge-gen-html");
+    var themeBtns = Array.prototype.slice.call(root.querySelectorAll("[data-badge-gen-theme]"));
+    var mode = "dark";
+
+    function render() {
+      var slug = String(slugInput ? slugInput.value : "bruno")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "bruno";
+
+      var snippets = buildBadgeSnippets(baseUrl, slug, mode);
+      if (previewLight) {
+        previewLight.src = mode === "light" ? "/static/badge-light.svg" : "/static/badge.svg";
+      }
+      if (previewDark) {
+        previewDark.src = mode === "light" ? "/static/badge-light.svg" : "/static/badge.svg";
+      }
+      if (mdEl) mdEl.textContent = snippets.markdown;
+      if (htmlEl) htmlEl.textContent = snippets.html;
+    }
+
+    themeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        mode = btn.getAttribute("data-badge-gen-theme") || "dark";
+        themeBtns.forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.className = active
+            ? "rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white"
+            : "rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300";
+        });
+        render();
+      });
+    });
+
+    if (slugInput) {
+      slugInput.addEventListener("input", render);
+    }
+
+    render();
   }
 
   // Interactive "Compare Any 2 Tools" picker on /compare/
@@ -1982,6 +2118,7 @@
     initBadgePicker();
     initCommandPalette();
     initSubmitBuilder();
+    initBadgesGenerator();
     initComparePicker();
     initDirectoryFilter();
     if (!document.getElementById("tools-grid")) {

@@ -59,6 +59,12 @@ jobs:
           const openSourceRaw = (sections["Open Source"] || "false").trim().toLowerCase();
           const repoUrl = (sections["Repository URL"] || "").trim();
           const tagsRaw = (sections["Tags"] || "").trim();
+          const altsRaw = (sections["Alternatives To"] || "").trim();
+          const verifyRaw = (sections["Instant Badge Verification"] || "").trim().toLowerCase();
+          const verifyRequested = verifyRaw.startsWith("yes");
+          const altsRaw = (sections["Alternatives To"] || "").trim();
+          const verifyRaw = (sections["Instant Badge Verification"] || "").trim().toLowerCase();
+          const verifyRequested = verifyRaw.startsWith("yes");
 
           if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
             fail(`Invalid slug "${slug}". Slug must match ^[a-z0-9]+(?:-[a-z0-9]+)*$ (lowercase letters, numbers, and hyphens only).`);
@@ -74,6 +80,12 @@ jobs:
             .map((t) => t.trim())
             .filter(Boolean);
 
+          const alternativesTo = altsRaw
+            .split(",")
+            .map((a) => a.trim())
+            .filter(Boolean)
+            .slice(0, 6);
+
           const payload = {
             name,
             slug,
@@ -85,9 +97,12 @@ jobs:
             open_source: openSourceRaw === "true",
             repo_url: repoUrl,
             tags,
-            featured: false,
-            submitted_at: new Date().toISOString().slice(0, 10),
           };
+          if (alternativesTo.length > 0) {
+            payload.alternatives_to = alternativesTo;
+          }
+          payload.featured = false;
+          payload.submitted_at = new Date().toISOString().slice(0, 10);
 
           fs.writeFileSync(targetPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
 
@@ -96,6 +111,9 @@ jobs:
             fs.appendFileSync(outputFile, `slug=${slug}\n`);
             fs.appendFileSync(outputFile, `tool_name=${name.replace(/[\r\n]+/g, " ")}\n`);
             fs.appendFileSync(outputFile, `file_path=${targetPath}\n`);
+            fs.appendFileSync(outputFile, `tool_url=${url}\n`);
+            fs.appendFileSync(outputFile, `repo_url=${repoUrl}\n`);
+            fs.appendFileSync(outputFile, `verify_requested=${verifyRequested ? "true" : "false"}\n`);
           }
           EOF
 
@@ -142,6 +160,121 @@ jobs:
 
           Please fix the details and open a new submission."
 
+      - name: Check optional instant badge verification
+        id: verify_badge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOOL_SLUG: ${{ steps.parse.outputs.slug }}
+          TOOL_URL: ${{ steps.parse.outputs.tool_url }}
+          REPO_URL: ${{ steps.parse.outputs.repo_url }}
+          VERIFY_REQUESTED: ${{ steps.parse.outputs.verify_requested }}
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+
+          function containsToolVaneBacklink(text, slug) {
+            if (!text) return false;
+            const lower = text.toLowerCase();
+            return (
+              lower.includes(`vane.toolsaid.com/tool/${slug.toLowerCase()}`) ||
+              lower.includes("vane.toolsaid.com/static/badge")
+            );
+          }
+
+          async function checkWebsite(url, slug) {
+            if (!url) return false;
+            try {
+              const res = await fetch(url, {
+                redirect: "follow",
+                signal: AbortSignal.timeout(10000),
+                headers: {
+                  "User-Agent": "ToolVane-BadgeVerifier/1.0 (+https://vane.toolsaid.com)",
+                  Accept: "text/html,application/xhtml+xml,*/*",
+                },
+              });
+              if (!res.ok) return false;
+              const html = await res.text();
+              return containsToolVaneBacklink(html, slug);
+            } catch (err) {
+              console.warn(`Website backlink check skipped/failed for ${slug}: ${err.message}`);
+              return false;
+            }
+          }
+
+          async function checkGitHubReadme(repoUrl, slug) {
+            const match = (repoUrl || "").trim().match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/)?$/i);
+            if (!match) return false;
+            const [, owner, repo] = match;
+            try {
+              const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
+                signal: AbortSignal.timeout(10000),
+                headers: {
+                  Accept: "application/vnd.github+json",
+                  Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                  "User-Agent": "ToolVane-BadgeVerifier/1.0",
+                },
+              });
+              if (!res.ok) return false;
+              const data = await res.json();
+              if (!data.content) return false;
+              const decoded = Buffer.from(data.content, "base64").toString("utf8");
+              return containsToolVaneBacklink(decoded, slug);
+            } catch (err) {
+              console.warn(`README backlink check skipped/failed for ${slug}: ${err.message}`);
+              return false;
+            }
+          }
+
+          async function run() {
+            const slug = process.env.TOOL_SLUG;
+            const url = process.env.TOOL_URL;
+            const repoUrl = process.env.REPO_URL;
+            let source = "";
+
+            if (await checkWebsite(url, slug)) {
+              source = "website";
+            } else if (repoUrl && (await checkGitHubReadme(repoUrl, slug))) {
+              source = "github-readme";
+            }
+
+            if (source) {
+              const badgesPath = "data/verified-badges.json";
+              let badges = {};
+              if (fs.existsSync(badgesPath)) {
+                badges = JSON.parse(fs.readFileSync(badgesPath, "utf8"));
+              }
+              badges[slug] = {
+                verified: true,
+                source,
+                checked_at: new Date().toISOString().slice(0, 10),
+              };
+              const sorted = {};
+              for (const k of Object.keys(badges).sort()) {
+                sorted[k] = badges[k];
+              }
+              fs.writeFileSync(badgesPath, JSON.stringify(sorted, null, 2) + "\n", "utf8");
+              console.log(`Instant verification succeeded for ${slug} via ${source}`);
+            } else {
+              console.log(`No live backlink detected yet for ${slug} (verify_requested=${process.env.VERIFY_REQUESTED}).`);
+            }
+
+            const outputFile = process.env.GITHUB_OUTPUT;
+            if (outputFile) {
+              fs.appendFileSync(outputFile, `badge_verified=${source ? "true" : "false"}\n`);
+              fs.appendFileSync(outputFile, `badge_source=${source}\n`);
+            }
+          }
+
+          run().catch((err) => {
+            console.warn(err);
+            const outputFile = process.env.GITHUB_OUTPUT;
+            if (outputFile) {
+              fs.appendFileSync(outputFile, "badge_verified=false\n");
+              fs.appendFileSync(outputFile, "badge_source=\n");
+            }
+          });
+          EOF
+
       - name: Create Pull Request
         id: create_pr
         env:
@@ -151,6 +284,9 @@ jobs:
           TOOL_SLUG: ${{ steps.parse.outputs.slug }}
           TOOL_NAME: ${{ steps.parse.outputs.tool_name }}
           FILE_PATH: ${{ steps.parse.outputs.file_path }}
+          BADGE_VERIFIED: ${{ steps.verify_badge.outputs.badge_verified }}
+          BADGE_SOURCE: ${{ steps.verify_badge.outputs.badge_source }}
+          VERIFY_REQUESTED: ${{ steps.parse.outputs.verify_requested }}
         run: |
           BRANCH="tool/${TOOL_SLUG}-issue-${ISSUE_NUMBER}"
           git config user.name "github-actions[bot]"
@@ -158,6 +294,11 @@ jobs:
 
           git checkout -b "$BRANCH"
           git add "$FILE_PATH"
+          VERIFY_NOTE="Pending (embed the ToolVane badge anytime to get verified automatically)"
+          if [ "$BADGE_VERIFIED" = "true" ]; then
+            git add data/verified-badges.json
+            VERIFY_NOTE="Verified via ${BADGE_SOURCE} ✓"
+          fi
           git commit -m "feat(tool): add ${TOOL_SLUG} (from #${ISSUE_NUMBER})"
           git push origin "$BRANCH"
 
@@ -169,6 +310,7 @@ jobs:
 
           - File: \`${FILE_PATH}\`
           - Validated with \`go run ./cmd/build --validate-only\`
+          - Instant Verification: ${VERIFY_NOTE}
 
           Closes #${ISSUE_NUMBER}")
 
@@ -178,6 +320,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TOOL_SLUG: ${{ steps.parse.outputs.slug }}
           PR_URL: ${{ steps.create_pr.outputs.pr_url }}
+          BADGE_VERIFIED: ${{ steps.verify_badge.outputs.badge_verified }}
+          BADGE_SOURCE: ${{ steps.verify_badge.outputs.badge_source }}
+          VERIFY_REQUESTED: ${{ steps.parse.outputs.verify_requested }}
         run: |
-          gh issue comment "$ISSUE_NUMBER" --body "Thanks for your submission! A Pull Request has been created and validated automatically: ${PR_URL}"
+          if [ "$BADGE_VERIFIED" = "true" ]; then
+            STATUS_LINE="✅ **Instant Verification:** Detected your ToolVane badge via \`${BADGE_SOURCE}\` and included the green Verified checkmark in this PR!"
+          elif [ "$VERIFY_REQUESTED" = "true" ]; then
+            STATUS_LINE="⏳ **Badge Check:** We didn't detect the badge on your site or README yet. Add this snippet anytime and our verification check will auto-verify your listing:
+
+          \`\`\`markdown
+          [![Featured on ToolVane](https://vane.toolsaid.com/static/badge.svg)](https://vane.toolsaid.com/tool/${TOOL_SLUG}/)
+          \`\`\`"
+          else
+            STATUS_LINE="💡 Want a green Verified badge? Embed our badge anytime from https://vane.toolsaid.com/badges/."
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --body "Thanks for your submission! A Pull Request has been created and validated automatically: ${PR_URL}
+
+          ${STATUS_LINE}"

@@ -56,6 +56,11 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "free", "index.html"),
 		filepath.Join(outDir, "changelog", "index.html"),
 		filepath.Join(outDir, "submit", "index.html"),
+		filepath.Join(outDir, "about", "index.html"),
+		filepath.Join(outDir, "badges", "index.html"),
+		filepath.Join(outDir, "privacy", "index.html"),
+		filepath.Join(outDir, "terms", "index.html"),
+		filepath.Join(outDir, "contact", "index.html"),
 		filepath.Join(outDir, "search-index.json"),
 		filepath.Join(outDir, "api", "tools.json"),
 		filepath.Join(outDir, "llms.txt"),
@@ -127,7 +132,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if stats.StacksCount > 0 {
 		stackURLs = 1 + stats.StacksCount
 	}
-	if len(urlSet.URLs) != 8+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
+	if len(urlSet.URLs) != 13+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -171,6 +176,11 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		{filepath.Join("tags", "index.html"), "Browse Tools by Tag"},
 		{filepath.Join("open-source", "index.html"), "Best Open-Source Developer"},
 		{filepath.Join("free", "index.html"), "Best Free &amp; Zero-Cost Tools"},
+		{filepath.Join("about", "index.html"), "About ToolVane"},
+		{filepath.Join("badges", "index.html"), `id="badges-generator"`},
+		{filepath.Join("privacy", "index.html"), "Privacy Policy"},
+		{filepath.Join("terms", "index.html"), "Terms of Use"},
+		{filepath.Join("contact", "index.html"), "Contact &amp; Listing Support"},
 	}
 	for _, hc := range hubChecks {
 		b, err := os.ReadFile(filepath.Join(outDir, hc.rel))
@@ -234,8 +244,8 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read submit/index.html: %v", err)
 	}
-	if !strings.Contains(string(submitHTMLBytes), `id="submit-builder"`) {
-		t.Errorf("submit/index.html missing #submit-builder")
+	if !strings.Contains(string(submitHTMLBytes), `id="submit-builder"`) || !strings.Contains(string(submitHTMLBytes), `id="sf-verify"`) {
+		t.Errorf("submit/index.html missing #submit-builder or #sf-verify")
 	}
 
 	changelogHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "changelog", "index.html"))
