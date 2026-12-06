@@ -1354,6 +1354,8 @@
     var quickActions = [
       { title: "All Tools Directory", subtitle: "Browse all curated tools", url: "/" },
       { title: "Curated Tool Stacks", subtitle: "Browse hand-picked tool bundles", url: "/stacks/" },
+      { title: "Changelog", subtitle: "Latest tools added by date", url: "/changelog/" },
+      { title: "Submit a Tool", subtitle: "Interactive JSON & PR generator", url: "/submit/" },
       { title: "Open Source Tools", subtitle: "Filter OSS tools", url: "/?oss=1" },
       { title: "Most Starred Tools", subtitle: "Sort by GitHub stars", url: "/?sort=stars" },
       { title: "Verified Tools", subtitle: "Tools with verified ToolVane backlinks", url: "/?verified=1" },
@@ -1523,6 +1525,184 @@
     });
   }
 
+  // Interactive /submit/ JSON, Live Card Preview & Pre-Filled Issue/PR Builder
+  function initSubmitBuilder() {
+    var container = document.getElementById("submit-builder");
+    if (!container) return;
+
+    var repoUrl = (container.getAttribute("data-repo-url") || "https://github.com/raihaninfo/toolvane").replace(/\/+$/, "");
+    var nameEl = document.getElementById("sf-name");
+    var slugEl = document.getElementById("sf-slug");
+    var urlEl = document.getElementById("sf-url");
+    var taglineEl = document.getElementById("sf-tagline");
+    var descEl = document.getElementById("sf-description");
+    var catEl = document.getElementById("sf-category");
+    var pricingEl = document.getElementById("sf-pricing");
+    var ossEl = document.getElementById("sf-oss");
+    var repoEl = document.getElementById("sf-repo");
+    var tagsEl = document.getElementById("sf-tags");
+    var altsEl = document.getElementById("sf-alts");
+
+    var previewEl = document.getElementById("submit-preview-card");
+    var jsonOut = document.getElementById("submit-json-output");
+    var statusEl = document.getElementById("submit-status");
+    var issueLink = document.getElementById("submit-issue-link");
+    var prLink = document.getElementById("submit-pr-link");
+
+    var slugEditedManually = false;
+    function toSlug(val) {
+      return String(val || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    if (slugEl) {
+      slugEl.addEventListener("input", function () {
+        slugEditedManually = slugEl.value.trim().length > 0;
+      });
+    }
+    if (nameEl && slugEl) {
+      nameEl.addEventListener("input", function () {
+        if (!slugEditedManually) {
+          slugEl.value = toSlug(nameEl.value);
+        }
+      });
+    }
+
+    function updateBuilder() {
+      var name = (nameEl ? nameEl.value : "").trim() || "Awesome Tool";
+      var slug = toSlug(slugEl ? slugEl.value : "") || "awesome-tool";
+      var siteUrl = (urlEl ? urlEl.value : "").trim() || "https://example.com";
+      var tagline = (taglineEl ? taglineEl.value : "").trim() || "Fast, privacy-first utility built for developers.";
+      var description = (descEl ? descEl.value : "").trim() || "Describe what the tool does and why developers love it.";
+      var category = (catEl ? catEl.value : "") || "Developer Tools";
+      var pricing = (pricingEl ? pricingEl.value : "") || "Open Source";
+      var openSource = Boolean(ossEl && ossEl.checked);
+      var repo = (repoEl ? repoEl.value : "").trim();
+      var tags = (tagsEl ? tagsEl.value : "")
+        .split(",")
+        .map(function (t) {
+          return t.trim();
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+      if (!tags.length) tags = ["developer"];
+
+      var alts = (altsEl ? altsEl.value : "")
+        .split(",")
+        .map(function (a) {
+          return a.trim();
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+
+      var today = new Date().toISOString().slice(0, 10);
+      var payload = {
+        name: name,
+        slug: slug,
+        url: siteUrl,
+        tagline: tagline,
+        description: description,
+        category: category,
+        pricing: pricing,
+        open_source: openSource,
+        repo_url: repo,
+        tags: tags
+      };
+      if (alts.length) {
+        payload.alternatives_to = alts;
+      }
+      payload.featured = false;
+      payload.submitted_at = today;
+
+      var jsonText = JSON.stringify(payload, null, 2);
+      if (jsonOut) jsonOut.textContent = jsonText;
+
+      var domain = "example.com";
+      try {
+        domain = new URL(siteUrl).hostname.replace(/^www\./, "");
+      } catch (e) {}
+
+      if (previewEl) {
+        previewEl.innerHTML = renderToolCard({
+          name: name,
+          slug: slug,
+          url: siteUrl,
+          tagline: tagline,
+          category: category,
+          category_slug: toSlug(category),
+          tags: tags,
+          pricing: pricing,
+          open_source: openSource,
+          domain: domain,
+          path: "/tool/" + slug + "/",
+          initials: name.slice(0, 2).toUpperCase(),
+          avatar_gradient: "from-indigo-600 to-cyan-500",
+          submitted_at: today
+        });
+      }
+
+      var rawName = (nameEl ? nameEl.value : "").trim();
+      var rawSlug = (slugEl ? slugEl.value : "").trim();
+      var rawUrl = (urlEl ? urlEl.value : "").trim();
+      var rawTagline = (taglineEl ? taglineEl.value : "").trim();
+      var rawDesc = (descEl ? descEl.value : "").trim();
+      var rawTags = (tagsEl ? tagsEl.value : "").trim();
+
+      var errs = [];
+      if (!rawName) errs.push("name");
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawSlug)) errs.push("slug");
+      if (!/^https:\/\/.+/.test(rawUrl)) errs.push("https:// URL");
+      if (!rawTagline) errs.push("tagline");
+      if (!rawDesc) errs.push("description");
+      if (!rawTags) errs.push("tags");
+
+      if (statusEl) {
+        if (errs.length === 0) {
+          statusEl.textContent = "Valid Schema — Ready";
+          statusEl.className = "rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300";
+        } else {
+          statusEl.textContent = "Needs: " + errs.slice(0, 3).join(", ");
+          statusEl.className = "rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300";
+        }
+      }
+
+      if (issueLink) {
+        var iq = new URLSearchParams();
+        iq.set("template", "submit-tool.yml");
+        iq.set("title", "[Tool]: " + name);
+        iq.set("name", name);
+        iq.set("slug", slug);
+        iq.set("url", siteUrl);
+        iq.set("tagline", tagline);
+        iq.set("description", description);
+        iq.set("category", category);
+        iq.set("pricing", pricing);
+        iq.set("open_source", openSource ? "true" : "false");
+        if (repo) iq.set("repo_url", repo);
+        iq.set("tags", tags.join(", "));
+        issueLink.href = repoUrl + "/issues/new?" + iq.toString();
+      }
+
+      if (prLink) {
+        var pq = new URLSearchParams();
+        pq.set("filename", "data/tools/" + slug + ".json");
+        pq.set("value", jsonText + "\n");
+        prLink.href = repoUrl + "/new/main?" + pq.toString();
+      }
+    }
+
+    [nameEl, slugEl, urlEl, taglineEl, descEl, catEl, pricingEl, ossEl, repoEl, tagsEl, altsEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", updateBuilder);
+      el.addEventListener("change", updateBuilder);
+    });
+
+    updateBuilder();
+  }
+
   var booted = false;
   function boot() {
     if (booted) return;
@@ -1532,6 +1712,7 @@
     initCopyButtons();
     initBadgePicker();
     initCommandPalette();
+    initSubmitBuilder();
     initDirectoryFilter();
     if (!document.getElementById("tools-grid")) {
       initSavedShelf(null);

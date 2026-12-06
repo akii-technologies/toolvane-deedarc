@@ -3,10 +3,12 @@ package main
 import (
 	"encoding/json"
 	"encoding/xml"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRunBuildEndToEnd(t *testing.T) {
@@ -47,6 +49,11 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		filepath.Join(outDir, "compare", "bruno-vs-hoppscotch", "index.html"),
 		filepath.Join(outDir, "stacks", "index.html"),
 		filepath.Join(outDir, "stacks", "self-hosted-starter", "index.html"),
+		filepath.Join(outDir, "tag", "self-hosted", "index.html"),
+		filepath.Join(outDir, "changelog", "index.html"),
+		filepath.Join(outDir, "submit", "index.html"),
+		filepath.Join(outDir, "og", "tool", "bruno.png"),
+		filepath.Join(outDir, "og", "compare", "bruno-vs-hoppscotch.png"),
 		filepath.Join(outDir, "search-index.json"),
 		filepath.Join(outDir, "api", "tools.json"),
 		filepath.Join(outDir, "llms.txt"),
@@ -118,7 +125,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 	if stats.StacksCount > 0 {
 		stackURLs = 1 + stats.StacksCount
 	}
-	if len(urlSet.URLs) != 1+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.ToolsCount {
+	if len(urlSet.URLs) != 3+stats.CategoriesCount+stats.AlternativesCount+stats.ComparisonsCount+stackURLs+stats.TagsCount+stats.ToolsCount {
 		t.Fatalf("unexpected sitemap URL count: got %d", len(urlSet.URLs))
 	}
 	for _, u := range urlSet.URLs {
@@ -185,13 +192,61 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		}
 	}
 
-	// Verify GitHub stars from data/github-stats.json render on bruno tool page
+	// Verify GitHub stars and per-tool dynamic OG image on bruno tool page
 	brunoHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "tool", "bruno", "index.html"))
 	if err != nil {
 		t.Fatalf("read tool/bruno/index.html: %v", err)
 	}
-	if !strings.Contains(string(brunoHTMLBytes), "48.7k") {
+	brunoHTML := string(brunoHTMLBytes)
+	if !strings.Contains(brunoHTML, "48.7k") {
 		t.Errorf("tool/bruno/index.html missing formatted GitHub stars count")
+	}
+	if !strings.Contains(brunoHTML, "https://toolvane.example.com/og/tool/bruno.png") {
+		t.Errorf("tool/bruno/index.html missing dynamic per-tool og:image URL")
+	}
+
+	// Verify generated PNG dimensions (1200x630)
+	for _, ogRel := range []string{
+		filepath.Join("og", "tool", "bruno.png"),
+		filepath.Join("og", "compare", "bruno-vs-hoppscotch.png"),
+	} {
+		f, err := os.Open(filepath.Join(outDir, ogRel))
+		if err != nil {
+			t.Fatalf("open %s: %v", ogRel, err)
+		}
+		cfg, err := png.DecodeConfig(f)
+		f.Close()
+		if err != nil {
+			t.Fatalf("decode PNG %s: %v", ogRel, err)
+		}
+		if cfg.Width != 1200 || cfg.Height != 630 {
+			t.Errorf("%s dimensions = %dx%d, want 1200x630", ogRel, cfg.Width, cfg.Height)
+		}
+	}
+
+	// Verify tag, changelog, and submit pages render cleanly
+	submitHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "submit", "index.html"))
+	if err != nil {
+		t.Fatalf("read submit/index.html: %v", err)
+	}
+	if !strings.Contains(string(submitHTMLBytes), `id="submit-builder"`) {
+		t.Errorf("submit/index.html missing #submit-builder")
+	}
+
+	changelogHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "changelog", "index.html"))
+	if err != nil {
+		t.Fatalf("read changelog/index.html: %v", err)
+	}
+	if !strings.Contains(string(changelogHTMLBytes), "ToolVane Changelog") {
+		t.Errorf("changelog/index.html missing expected heading")
+	}
+
+	tagHTMLBytes, err := os.ReadFile(filepath.Join(outDir, "tag", "self-hosted", "index.html"))
+	if err != nil {
+		t.Fatalf("read tag/self-hosted/index.html: %v", err)
+	}
+	if !strings.Contains(string(tagHTMLBytes), "#self-hosted") {
+		t.Errorf("tag/self-hosted/index.html missing #self-hosted heading")
 	}
 
 	// Verify comparison page renders side-by-side matrix and FAQPage JSON-LD
@@ -252,7 +307,7 @@ func TestRunBuildEndToEnd(t *testing.T) {
 		`"BreadcrumbList"`,
 		`"SoftwareApplication"`,
 		`"FAQPage"`,
-		`https://toolvane.example.com/static/og-image.png`,
+		`https://toolvane.example.com/og/tool/toolsaid-typing.png`,
 		`[![Featured on ToolVane](https://toolvane.example.com/static/badge.svg)](https://toolvane.example.com/tool/toolsaid-typing/)`,
 	} {
 		if !strings.Contains(toolHTML, want) {
@@ -606,5 +661,46 @@ func TestVerifiedBadgeRendering(t *testing.T) {
 	}
 	if !foundVerified {
 		t.Errorf("expected search-index.json entry for toolsaid-typing to have verified=true")
+	}
+}
+
+func TestGitHubHealthSignals(t *testing.T) {
+	outDir := t.TempDir()
+	statsFile := filepath.Join(t.TempDir(), "github-stats.json")
+	recentPush := time.Now().UTC().AddDate(0, 0, -5).Format("2006-01-02")
+	statsJSON := `{"bruno":{"stars":48731,"license":"MIT","updated_at":"` + recentPush + `","pushed_at":"` + recentPush + `","archived":false},"caddy":{"stars":79970,"license":"Apache-2.0","updated_at":"` + recentPush + `","pushed_at":"2020-01-01","archived":true}}`
+	if err := os.WriteFile(statsFile, []byte(statsJSON), 0644); err != nil {
+		t.Fatalf("write stats file: %v", err)
+	}
+
+	rootDir := filepath.Join("..", "..")
+	if _, err := runBuild(buildConfig{
+		DataDir:      filepath.Join(rootDir, "data", "tools"),
+		StatsPath:    statsFile,
+		VerifiedPath: filepath.Join(rootDir, "data", "verified-badges.json"),
+		StacksDir:    filepath.Join(rootDir, "data", "stacks"),
+		TemplatesDir: filepath.Join(rootDir, "templates"),
+		StaticDir:    filepath.Join(rootDir, "static"),
+		OutDir:       outDir,
+		BaseURL:      "https://toolvane.example.com",
+		IndexNowKey:  defaultIndexNowKey,
+	}); err != nil {
+		t.Fatalf("runBuild with health stats failed: %v", err)
+	}
+
+	brunoHTML, err := os.ReadFile(filepath.Join(outDir, "tool", "bruno", "index.html"))
+	if err != nil {
+		t.Fatalf("read bruno html: %v", err)
+	}
+	if !strings.Contains(string(brunoHTML), "Active &middot; "+recentPush) {
+		t.Errorf("expected active repo badge with pushed date on bruno page")
+	}
+
+	caddyHTML, err := os.ReadFile(filepath.Join(outDir, "tool", "caddy", "index.html"))
+	if err != nil {
+		t.Fatalf("read caddy html: %v", err)
+	}
+	if !strings.Contains(string(caddyHTML), "Archived") {
+		t.Errorf("expected Archived badge on caddy page")
 	}
 }

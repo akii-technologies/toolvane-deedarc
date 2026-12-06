@@ -62,6 +62,8 @@ jobs:
                 stars: Number(data.stargazers_count) || 0,
                 license: spdx,
                 updated_at: today,
+                pushed_at: data.pushed_at ? String(data.pushed_at).slice(0, 10) : "",
+                archived: Boolean(data.archived),
               };
               console.log(`${tool.slug}: ${stats[tool.slug].stars} stars (${spdx || "n/a"})`);
             }

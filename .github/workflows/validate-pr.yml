@@ -37,6 +37,10 @@ jobs:
           test -s dist/compare/bruno-vs-hoppscotch/index.html
           test -s dist/stacks/index.html
           test -s dist/stacks/self-hosted-starter/index.html
+          test -s dist/tag/self-hosted/index.html
+          test -s dist/changelog/index.html
+          test -s dist/submit/index.html
+          test -s dist/og/tool/bruno.png
           test -s dist/search-index.json
           test -s dist/api/tools.json
           test -s dist/llms.txt

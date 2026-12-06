@@ -68,9 +68,13 @@ type Tool struct {
 	SearchText       string            `json:"-"`
 	AlternativeLinks []AlternativeLink `json:"-"`
 	CompareLinks     []CompareLink     `json:"-"`
+	TagLinks         []TagLink         `json:"-"`
 	Stars            int               `json:"-"`
 	StarsFormatted   string            `json:"-"`
 	License          string            `json:"-"`
+	PushedAt         string            `json:"-"`
+	Archived         bool              `json:"-"`
+	ActiveRepo       bool              `json:"-"`
 }
 
 // GitHubStat stores cached repository metrics from data/github-stats.json.
@@ -78,6 +82,8 @@ type GitHubStat struct {
 	Stars     int    `json:"stars"`
 	License   string `json:"license"`
 	UpdatedAt string `json:"updated_at"`
+	PushedAt  string `json:"pushed_at,omitempty"`
+	Archived  bool   `json:"archived,omitempty"`
 }
 
 // VerifiedBadge records an automatically verified ToolVane backlink from data/verified-badges.json.
@@ -92,6 +98,31 @@ type AlternativeLink struct {
 	Name string
 	Slug string
 	Path string
+}
+
+// TagLink links a tool tag either to its "/tag/<slug>/" page or homepage search.
+type TagLink struct {
+	Name    string
+	Slug    string
+	Path    string
+	HasPage bool
+}
+
+// TagGroup represents a programmatic "/tag/<slug>/" landing page.
+type TagGroup struct {
+	Name         string
+	Slug         string
+	Description  string
+	Count        int
+	Path         string
+	CanonicalURL string
+	Tools        []Tool
+}
+
+// ChangelogGroup groups newly submitted tools by submission date.
+type ChangelogGroup struct {
+	Date  string
+	Tools []Tool
 }
 
 // CompareLink links a tool or alternative page to a "/compare/<slug>/" head-to-head page.
@@ -159,6 +190,9 @@ type SearchEntry struct {
 	Stars          int      `json:"stars,omitempty"`
 	StarsFormatted string   `json:"stars_formatted,omitempty"`
 	License        string   `json:"license,omitempty"`
+	PushedAt       string   `json:"pushed_at,omitempty"`
+	Archived       bool     `json:"archived,omitempty"`
+	ActiveRepo     bool     `json:"active_repo,omitempty"`
 }
 
 // APICategory summarizes a category for dist/api/tools.json.
@@ -264,6 +298,34 @@ type StacksIndexPageData struct {
 	Meta       PageMeta
 	JSONLD     template.HTML
 	Stacks     []Stack
+	Categories []Category
+}
+
+// TagPageData feeds templates/tag.html + base.html.
+type TagPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
+	Tag        TagGroup
+	Tags       []TagGroup
+	Categories []Category
+}
+
+// ChangelogPageData feeds templates/changelog.html + base.html.
+type ChangelogPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
+	Groups     []ChangelogGroup
+	TotalTools int
+	Categories []Category
+}
+
+// SubmitPageData feeds templates/submit.html + base.html.
+type SubmitPageData struct {
+	Site       SiteConfig
+	Meta       PageMeta
+	JSONLD     template.HTML
 	Categories []Category
 }
 
@@ -392,6 +454,9 @@ type pageTemplates struct {
 	Compare     *template.Template
 	StacksIndex *template.Template
 	Stack       *template.Template
+	Tag         *template.Template
+	Changelog   *template.Template
+	Submit      *template.Template
 	NotFound    *template.Template
 }
 
@@ -402,6 +467,7 @@ type buildStats struct {
 	AlternativesCount int
 	ComparisonsCount  int
 	StacksCount       int
+	TagsCount         int
 	Elapsed           time.Duration
 }
 
@@ -437,13 +503,13 @@ func main() {
 	}
 
 	if cfg.ValidateOnly {
-		fmt.Printf("Validation succeeded: %d tools (%d featured) across %d categories (%d alternative guides, %d comparisons, %d stacks) in %dms\n",
-			stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, stats.Elapsed.Milliseconds())
+		fmt.Printf("Validation succeeded: %d tools (%d featured) across %d categories (%d alternative guides, %d comparisons, %d stacks, %d tags) in %dms\n",
+			stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, stats.TagsCount, stats.Elapsed.Milliseconds())
 		return
 	}
 
-	fmt.Printf("ToolVane build complete: %d tools (%d featured), %d categories, %d alternative pages, %d comparisons, %d stacks -> %s (%dms)\n",
-		stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, cfg.OutDir, stats.Elapsed.Milliseconds())
+	fmt.Printf("ToolVane build complete: %d tools (%d featured), %d categories, %d alternative pages, %d comparisons, %d stacks, %d tag pages -> %s (%dms)\n",
+		stats.ToolsCount, stats.FeaturedCount, stats.CategoriesCount, stats.AlternativesCount, stats.ComparisonsCount, stats.StacksCount, stats.TagsCount, cfg.OutDir, stats.Elapsed.Milliseconds())
 }
 
 func runBuild(cfg buildConfig) (buildStats, error) {
@@ -479,6 +545,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	}
 
 	comparisons := buildComparisons(alternatives, tools, cfg.BaseURL)
+	tags := buildTagGroups(tools, cfg.BaseURL, 3)
 
 	stacks, err := loadAndValidateStacks(cfg.StacksDir, cfg.BaseURL, tools)
 	if err != nil {
@@ -502,6 +569,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	stats.AlternativesCount = len(alternatives)
 	stats.ComparisonsCount = len(comparisons)
 	stats.StacksCount = len(stacks)
+	stats.TagsCount = len(tags)
 
 	if cfg.ValidateOnly {
 		stats.Elapsed = time.Since(start)
@@ -518,6 +586,10 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	}
 
 	if err := copyStaticAssets(cfg.StaticDir, filepath.Join(cfg.OutDir, "static")); err != nil {
+		return stats, err
+	}
+
+	if err := generateAllOGImages(cfg.OutDir, tools, comparisons); err != nil {
 		return stats, err
 	}
 
@@ -627,7 +699,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 				Description:  tool.Tagline,
 				CanonicalURL: tool.CanonicalURL,
 				OGType:       "article",
-				OGImage:      ogImageURL,
+				OGImage:      fmt.Sprintf("%s/og/tool/%s.png", site.BaseURL, tool.Slug),
 				OGImageAlt:   fmt.Sprintf("%s on ToolVane", tool.Name),
 				Robots:       defaultRobots,
 			},
@@ -718,7 +790,7 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 				Description:  cmp.Description,
 				CanonicalURL: cmp.CanonicalURL,
 				OGType:       "article",
-				OGImage:      ogImageURL,
+				OGImage:      fmt.Sprintf("%s/og/compare/%s.png", site.BaseURL, cmp.Slug),
 				OGImageAlt:   fmt.Sprintf("%s vs %s on ToolVane", cmp.ToolA.Name, cmp.ToolB.Name),
 				Robots:       defaultRobots,
 			},
@@ -790,6 +862,82 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 		}
 	}
 
+	// Render programmatic tag landing pages: dist/tag/<slug>/index.html
+	for _, tg := range tags {
+		tagJSONLD, err := buildTagJSONLD(site, tg)
+		if err != nil {
+			return stats, fmt.Errorf("build JSON-LD for tag %s: %w", tg.Slug, err)
+		}
+		tagData := TagPageData{
+			Site: site,
+			Meta: PageMeta{
+				Title:        fmt.Sprintf("Best #%s Tools (%d Curated Picks) | ToolVane", tg.Name, tg.Count),
+				Description:  tg.Description,
+				CanonicalURL: tg.CanonicalURL,
+				OGType:       "website",
+				OGImage:      ogImageURL,
+				OGImageAlt:   fmt.Sprintf("Best %s Tools on ToolVane", tg.Name),
+				Robots:       defaultRobots,
+			},
+			JSONLD:     tagJSONLD,
+			Tag:        tg,
+			Tags:       tags,
+			Categories: categories,
+		}
+		if err := renderPage(tmpls.Tag, filepath.Join(cfg.OutDir, "tag", tg.Slug, "index.html"), tagData); err != nil {
+			return stats, err
+		}
+	}
+
+	// Render chronological changelog page: dist/changelog/index.html
+	changelogGroups := buildChangelogGroups(tools)
+	changelogJSONLD, err := buildChangelogJSONLD(site, tools)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for changelog: %w", err)
+	}
+	changelogData := ChangelogPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        fmt.Sprintf("Changelog — New Tools Timeline (%d Listed) | ToolVane", len(tools)),
+			Description:  "Chronological timeline of all developer, AI, DevOps, design, and productivity tools added to ToolVane.",
+			CanonicalURL: site.BaseURL + "/changelog/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "ToolVane Changelog",
+			Robots:       defaultRobots,
+		},
+		JSONLD:     changelogJSONLD,
+		Groups:     changelogGroups,
+		TotalTools: len(tools),
+		Categories: categories,
+	}
+	if err := renderPage(tmpls.Changelog, filepath.Join(cfg.OutDir, "changelog", "index.html"), changelogData); err != nil {
+		return stats, err
+	}
+
+	// Render interactive /submit/ builder page: dist/submit/index.html
+	submitJSONLD, err := buildSubmitJSONLD(site)
+	if err != nil {
+		return stats, fmt.Errorf("build JSON-LD for submit: %w", err)
+	}
+	submitData := SubmitPageData{
+		Site: site,
+		Meta: PageMeta{
+			Title:        "Submit a Tool — Interactive JSON & PR Generator | ToolVane",
+			Description:  "Submit a free, open-source, or privacy-first developer tool to ToolVane via interactive GitHub Issue or Pull Request.",
+			CanonicalURL: site.BaseURL + "/submit/",
+			OGType:       "website",
+			OGImage:      ogImageURL,
+			OGImageAlt:   "Submit a Tool on ToolVane",
+			Robots:       defaultRobots,
+		},
+		JSONLD:     submitJSONLD,
+		Categories: categories,
+	}
+	if err := renderPage(tmpls.Submit, filepath.Join(cfg.OutDir, "submit", "index.html"), submitData); err != nil {
+		return stats, err
+	}
+
 	// Render styled 404 page: dist/404.html
 	notFoundData := NotFoundPageData{
 		Site: site,
@@ -819,12 +967,12 @@ func runBuild(cfg buildConfig) (buildStats, error) {
 	}
 
 	// Write dist/llms.txt
-	if err := writeLLMsTxt(filepath.Join(cfg.OutDir, "llms.txt"), site, tools, categories, alternatives, comparisons, stacks); err != nil {
+	if err := writeLLMsTxt(filepath.Join(cfg.OutDir, "llms.txt"), site, tools, categories, alternatives, comparisons, stacks, tags); err != nil {
 		return stats, err
 	}
 
 	// Write dist/sitemap.xml
-	if err := writeSitemap(filepath.Join(cfg.OutDir, "sitemap.xml"), site.BaseURL, tools, categories, alternatives, comparisons, stacks); err != nil {
+	if err := writeSitemap(filepath.Join(cfg.OutDir, "sitemap.xml"), site.BaseURL, tools, categories, alternatives, comparisons, stacks, tags); err != nil {
 		return stats, err
 	}
 
@@ -862,6 +1010,9 @@ func runBuild(cfg buildConfig) (buildStats, error) {
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /static/*
+  Cache-Control: public, max-age=86400
+
+/og/*
   Cache-Control: public, max-age=86400
 
 /search-index.json
@@ -1302,6 +1453,21 @@ func parseTemplates(templatesDir string) (pageTemplates, error) {
 		return pt, fmt.Errorf("parse stack template: %w", err)
 	}
 
+	pt.Tag, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "tag.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse tag template: %w", err)
+	}
+
+	pt.Changelog, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "changelog.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse changelog template: %w", err)
+	}
+
+	pt.Submit, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "submit.html"))
+	if err != nil {
+		return pt, fmt.Errorf("parse submit template: %w", err)
+	}
+
 	pt.NotFound, err = template.ParseFiles(basePath, filepath.Join(templatesDir, "404.html"))
 	if err != nil {
 		return pt, fmt.Errorf("parse 404 template: %w", err)
@@ -1426,6 +1592,33 @@ func formatStars(stars int) string {
 	return ""
 }
 
+func applyStatToTool(t *Tool, st GitHubStat, now time.Time) {
+	t.Stars = st.Stars
+	t.StarsFormatted = formatStars(st.Stars)
+	t.License = strings.TrimSpace(st.License)
+	t.PushedAt = strings.TrimSpace(st.PushedAt)
+	t.Archived = st.Archived
+	t.ActiveRepo = !st.Archived && isRecentPush(t.PushedAt, st.UpdatedAt, 180, now)
+}
+
+func isRecentPush(pushedAt, updatedAt string, maxDays int, now time.Time) bool {
+	dateStr := strings.TrimSpace(pushedAt)
+	if dateStr == "" {
+		return false
+	}
+	pushedTime, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		return false
+	}
+	ref := now
+	if u := strings.TrimSpace(updatedAt); u != "" {
+		if parsed, uErr := time.Parse("2006-01-02", u); uErr == nil && parsed.After(ref) {
+			ref = parsed
+		}
+	}
+	return ref.Sub(pushedTime) <= time.Duration(maxDays)*24*time.Hour
+}
+
 func applyGitHubStats(statsPath string, tools []Tool, categories []Category) error {
 	if strings.TrimSpace(statsPath) == "" {
 		return nil
@@ -1441,20 +1634,17 @@ func applyGitHubStats(statsPath string, tools []Tool, categories []Category) err
 	if err := json.Unmarshal(raw, &statsMap); err != nil {
 		return fmt.Errorf("parse github stats %q: %w", statsPath, err)
 	}
+	now := time.Now().UTC()
 	for i := range tools {
 		if st, ok := statsMap[tools[i].Slug]; ok {
-			tools[i].Stars = st.Stars
-			tools[i].StarsFormatted = formatStars(st.Stars)
-			tools[i].License = strings.TrimSpace(st.License)
+			applyStatToTool(&tools[i], st, now)
 		}
 	}
 	for ci := range categories {
 		for ti := range categories[ci].Tools {
 			slug := categories[ci].Tools[ti].Slug
 			if st, ok := statsMap[slug]; ok {
-				categories[ci].Tools[ti].Stars = st.Stars
-				categories[ci].Tools[ti].StarsFormatted = formatStars(st.Stars)
-				categories[ci].Tools[ti].License = strings.TrimSpace(st.License)
+				applyStatToTool(&categories[ci].Tools[ti], st, now)
 			}
 		}
 	}
@@ -2062,6 +2252,196 @@ func pickRelatedTools(current Tool, all []Tool, limit int) []Tool {
 	return related
 }
 
+func buildTagGroups(tools []Tool, baseURL string, minCount int) []TagGroup {
+	bySlug := make(map[string]*TagGroup)
+	for _, t := range tools {
+		seenInTool := make(map[string]bool)
+		for _, rawTag := range t.Tags {
+			tagSlug := slugify(rawTag)
+			if tagSlug == "" || seenInTool[tagSlug] {
+				continue
+			}
+			seenInTool[tagSlug] = true
+			grp, exists := bySlug[tagSlug]
+			if !exists {
+				tagPath := "/tag/" + tagSlug + "/"
+				grp = &TagGroup{
+					Name:         rawTag,
+					Slug:         tagSlug,
+					Path:         tagPath,
+					CanonicalURL: baseURL + tagPath,
+				}
+				bySlug[tagSlug] = grp
+			}
+			grp.Tools = append(grp.Tools, t)
+			grp.Count = len(grp.Tools)
+		}
+	}
+
+	qualifying := make(map[string]bool)
+	groups := make([]TagGroup, 0, len(bySlug))
+	for _, grp := range bySlug {
+		if grp.Count < minCount {
+			continue
+		}
+		qualifying[grp.Slug] = true
+		grp.Description = fmt.Sprintf("Browse %d curated free and open-source #%s tools on ToolVane.", grp.Count, grp.Name)
+		groups = append(groups, *grp)
+	}
+
+	sort.Slice(groups, func(i, j int) bool {
+		if groups[i].Count != groups[j].Count {
+			return groups[i].Count > groups[j].Count
+		}
+		return strings.ToLower(groups[i].Name) < strings.ToLower(groups[j].Name)
+	})
+
+	for i := range tools {
+		links := make([]TagLink, 0, len(tools[i].Tags))
+		for _, rawTag := range tools[i].Tags {
+			tagSlug := slugify(rawTag)
+			if qualifying[tagSlug] {
+				links = append(links, TagLink{
+					Name:    rawTag,
+					Slug:    tagSlug,
+					Path:    "/tag/" + tagSlug + "/",
+					HasPage: true,
+				})
+			} else {
+				links = append(links, TagLink{
+					Name:    rawTag,
+					Slug:    tagSlug,
+					Path:    "/?q=" + url.QueryEscape(rawTag),
+					HasPage: false,
+				})
+			}
+		}
+		tools[i].TagLinks = links
+	}
+
+	return groups
+}
+
+func buildTagJSONLD(site SiteConfig, tg TagGroup) (template.HTML, error) {
+	itemList := make([]map[string]any, 0, len(tg.Tools))
+	for i, t := range tg.Tools {
+		itemList = append(itemList, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     t.Name,
+			"url":      t.CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "#" + tg.Name, "item": tg.CanonicalURL},
+				},
+			},
+			{
+				"@type":       "CollectionPage",
+				"name":        fmt.Sprintf("Best #%s Tools — ToolVane", tg.Name),
+				"description": tg.Description,
+				"url":         tg.CanonicalURL,
+				"mainEntity": map[string]any{
+					"@type":           "ItemList",
+					"numberOfItems":   len(tg.Tools),
+					"itemListElement": itemList,
+				},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildChangelogGroups(tools []Tool) []ChangelogGroup {
+	byDate := make(map[string][]Tool)
+	dates := make([]string, 0)
+	for _, t := range tools {
+		if _, exists := byDate[t.SubmittedAt]; !exists {
+			dates = append(dates, t.SubmittedAt)
+		}
+		byDate[t.SubmittedAt] = append(byDate[t.SubmittedAt], t)
+	}
+	sort.Slice(dates, func(i, j int) bool {
+		return dates[i] > dates[j]
+	})
+	groups := make([]ChangelogGroup, 0, len(dates))
+	for _, d := range dates {
+		groups = append(groups, ChangelogGroup{
+			Date:  d,
+			Tools: byDate[d],
+		})
+	}
+	return groups
+}
+
+func buildChangelogJSONLD(site SiteConfig, tools []Tool) (template.HTML, error) {
+	limit := len(tools)
+	if limit > 25 {
+		limit = 25
+	}
+	itemList := make([]map[string]any, 0, limit)
+	for i := 0; i < limit; i++ {
+		itemList = append(itemList, map[string]any{
+			"@type":    "ListItem",
+			"position": i + 1,
+			"name":     tools[i].Name,
+			"url":      tools[i].CanonicalURL,
+		})
+	}
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Changelog", "item": site.BaseURL + "/changelog/"},
+				},
+			},
+			{
+				"@type":       "CollectionPage",
+				"name":        "ToolVane Changelog",
+				"description": "Chronological timeline of newly listed tools on ToolVane.",
+				"url":         site.BaseURL + "/changelog/",
+				"mainEntity": map[string]any{
+					"@type":           "ItemList",
+					"numberOfItems":   limit,
+					"itemListElement": itemList,
+				},
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
+func buildSubmitJSONLD(site SiteConfig) (template.HTML, error) {
+	graph := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []map[string]any{
+			{
+				"@type": "BreadcrumbList",
+				"itemListElement": []map[string]any{
+					{"@type": "ListItem", "position": 1, "name": "Home", "item": site.BaseURL + "/"},
+					{"@type": "ListItem", "position": 2, "name": "Submit a Tool", "item": site.BaseURL + "/submit/"},
+				},
+			},
+			{
+				"@type":       "WebPage",
+				"name":        "Submit a Tool — ToolVane",
+				"description": "Interactive tool JSON & GitHub PR generator for ToolVane.",
+				"url":         site.BaseURL + "/submit/",
+			},
+		},
+	}
+	return buildJSONLDScript(graph)
+}
+
 func pageRelURL(page int) string {
 	if page <= 1 {
 		return "/"
@@ -2144,6 +2524,9 @@ func buildSearchEntries(tools []Tool) []SearchEntry {
 			Stars:          t.Stars,
 			StarsFormatted: t.StarsFormatted,
 			License:        t.License,
+			PushedAt:       t.PushedAt,
+			Archived:       t.Archived,
+			ActiveRepo:     t.ActiveRepo,
 		})
 	}
 	return entries
@@ -2198,19 +2581,28 @@ func writeAPICatalog(outPath string, site SiteConfig, tools []Tool, categories [
 	return nil
 }
 
-func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack) error {
+func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack, tags []TagGroup) error {
 	var b strings.Builder
 	b.WriteString("# " + site.Name + "\n\n")
 	b.WriteString("> " + site.Description + "\n\n")
-	b.WriteString("## Machine-Readable Endpoints\n\n")
+	b.WriteString("## Machine-Readable Endpoints & Utilities\n\n")
 	fmt.Fprintf(&b, "- [Full JSON API Catalog](%s/api/tools.json): All %d curated tools and categories in structured JSON.\n", site.BaseURL, len(tools))
 	fmt.Fprintf(&b, "- [Search Index JSON](%s/search-index.json): Compact client search index.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Submit a Tool](%s/submit/): Interactive tool submission builder.\n", site.BaseURL)
+	fmt.Fprintf(&b, "- [Changelog](%s/changelog/): Chronological additions timeline.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [RSS Feed](%s/rss.xml): Latest curated tool additions.\n", site.BaseURL)
 	fmt.Fprintf(&b, "- [Sitemap XML](%s/sitemap.xml): Canonical URL index.\n\n", site.BaseURL)
 
 	b.WriteString("## Categories\n\n")
 	for _, c := range categories {
 		fmt.Fprintf(&b, "- [%s](%s): %d tools — %s\n", c.Name, c.CanonicalURL, c.Count, c.Description)
+	}
+
+	if len(tags) > 0 {
+		b.WriteString("\n## Popular Tags\n\n")
+		for _, tg := range tags {
+			fmt.Fprintf(&b, "- [#%s](%s): %d tools\n", tg.Name, tg.CanonicalURL, tg.Count)
+		}
 	}
 
 	if len(stacks) > 0 {
@@ -2252,13 +2644,13 @@ func writeLLMsTxt(outPath string, site SiteConfig, tools []Tool, categories []Ca
 	return nil
 }
 
-func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack) error {
+func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, alternatives []AlternativeGroup, comparisons []Comparison, stacks []Stack, tags []TagGroup) error {
 	latestDate := ""
 	stackURLs := 0
 	if len(stacks) > 0 {
 		stackURLs = 1 + len(stacks)
 	}
-	urls := make([]SitemapURL, 0, 1+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tools))
+	urls := make([]SitemapURL, 0, 3+len(categories)+len(alternatives)+len(comparisons)+stackURLs+len(tags)+len(tools))
 
 	for _, t := range tools {
 		if t.SubmittedAt > latestDate {
@@ -2266,12 +2658,26 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 		}
 	}
 
-	urls = append(urls, SitemapURL{
-		Loc:        baseURL + "/",
-		LastMod:    latestDate,
-		ChangeFreq: "daily",
-		Priority:   "1.0",
-	})
+	urls = append(urls,
+		SitemapURL{
+			Loc:        baseURL + "/",
+			LastMod:    latestDate,
+			ChangeFreq: "daily",
+			Priority:   "1.0",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/changelog/",
+			LastMod:    latestDate,
+			ChangeFreq: "daily",
+			Priority:   "0.75",
+		},
+		SitemapURL{
+			Loc:        baseURL + "/submit/",
+			LastMod:    latestDate,
+			ChangeFreq: "monthly",
+			Priority:   "0.7",
+		},
+	)
 
 	for _, c := range categories {
 		catLastMod := latestDate
@@ -2337,6 +2743,24 @@ func writeSitemap(outPath, baseURL string, tools []Tool, categories []Category, 
 				Priority:   "0.8",
 			})
 		}
+	}
+
+	for _, tg := range tags {
+		tagLastMod := latestDate
+		if len(tg.Tools) > 0 {
+			tagLastMod = tg.Tools[0].SubmittedAt
+			for _, tt := range tg.Tools {
+				if tt.SubmittedAt > tagLastMod {
+					tagLastMod = tt.SubmittedAt
+				}
+			}
+		}
+		urls = append(urls, SitemapURL{
+			Loc:        tg.CanonicalURL,
+			LastMod:    tagLastMod,
+			ChangeFreq: "weekly",
+			Priority:   "0.75",
+		})
 	}
 
 	for _, t := range tools {

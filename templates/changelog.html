@@ -1,0 +1,80 @@
+{{define "content"}}
+<div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+  <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500 sm:mb-6 dark:text-slate-400">
+    <a href="/" class="hover:text-indigo-600 dark:hover:text-indigo-400">Home</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-slate-900 dark:text-slate-200">Changelog</span>
+  </nav>
+
+  <header class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+          Directory Timeline &middot; {{.TotalTools}} Tools
+        </span>
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          ToolVane Changelog
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          Every newly submitted developer, AI, design, and productivity tool organized chronologically by release date.
+        </p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-2">
+        <a href="/rss.xml" class="inline-flex min-h-[40px] items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          Subscribe via RSS
+        </a>
+        <a href="/submit/" class="inline-flex min-h-[40px] items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-500 dark:bg-indigo-500">
+          + Submit Tool
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mt-8 space-y-8">
+    {{range .Groups}}
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-800">
+        <h2 class="flex items-center gap-2.5 text-base font-extrabold text-slate-900 dark:text-white">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+          <time datetime="{{.Date}}">{{.Date}}</time>
+        </h2>
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          +{{len .Tools}} {{if eq (len .Tools) 1}}tool{{else}}tools{{end}}
+        </span>
+      </div>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        {{range .Tools}}
+        <a href="{{.Path}}" class="group flex items-start gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition hover:border-indigo-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-indigo-500/50">
+          {{if .Logo}}
+          <img src="{{.Logo}}" alt="{{.Name}} logo" class="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700 dark:bg-slate-800" loading="lazy">
+          {{else}}
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{.AvatarGradient}} text-xs font-extrabold text-white shadow-sm">
+            {{.Initials}}
+          </div>
+          {{end}}
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="flex items-center gap-1 truncate text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                <span class="truncate">{{.Name}}</span>
+                {{if .Verified}}
+                <svg class="h-3.5 w-3.5 shrink-0 text-emerald-500" viewBox="0 0 20 20" fill="currentColor" aria-label="Verified">
+                  <path fill-rule="evenodd" d="M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.883l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                </svg>
+                {{end}}
+              </h3>
+              {{if gt .Stars 0}}
+              <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">&#9733; {{.StarsFormatted}}</span>
+              {{end}}
+            </div>
+            <p class="mt-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{.Category}} &middot; {{.Pricing}}</p>
+            <p class="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{{.Tagline}}</p>
+          </div>
+        </a>
+        {{end}}
+      </div>
+    </section>
+    {{end}}
+  </div>
+</div>
+{{end}}
