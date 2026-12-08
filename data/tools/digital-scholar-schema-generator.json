@@ -1,0 +1,19 @@
+{
+  "name": "Digital Scholar Schema Generator",
+  "slug": "digital-scholar-schema-generator",
+  "url": "https://digitalscholar.in/schema-generator-tools/",
+  "tagline": "Generate copyable Schema.org JSON-LD from browser forms for articles and other common page types.",
+  "description": "A free browser-based utility published by Digital Scholar for developers, SEO practitioners and website owners. Choose a schema type, enter the facts shown on the page, then copy the generated JSON-LD into your site. The Article generator supports fields such as headline, publication date and author. Validate the finished markup with an independent validator before deploying it. The generator is available without an account.",
+  "category": "Developer Tools",
+  "pricing": "Free",
+  "open_source": false,
+  "repo_url": "",
+  "tags": [
+    "structured-data",
+    "json-ld",
+    "schema",
+    "seo"
+  ],
+  "featured": false,
+  "submitted_at": "2026-12-07"
+}
