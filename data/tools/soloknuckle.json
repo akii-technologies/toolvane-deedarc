@@ -1,0 +1,14 @@
+{
+  "name": "Soloknuckle",
+  "slug": "soloknuckle",
+  "url": "https://github.com/z99wE/soloknuckle",
+  "tagline": "Zero-config production hygiene checks before AI coding agents ship.",
+  "description": "Open-source CLI, MCP server, GitHub Action, and CI hygiene gate for secret scanning, forbidden-pattern checks, lint/typecheck/tests, quick accessibility checks, compliance scoring, and production readiness. `npx -y soloknuckle@1.3.6 check`.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/z99wE/soloknuckle",
+  "tags": ["cli", "mcp", "security", "testing", "ci-cd"],
+  "featured": false,
+  "submitted_at": "2026-12-08"
+}
