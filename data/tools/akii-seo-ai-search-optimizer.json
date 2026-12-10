@@ -1,0 +1,19 @@
+{
+  "name": "Akii SEO & AI Search Optimizer",
+  "slug": "akii-seo-ai-search-optimizer",
+  "url": "https://akii.com/portfolio#search-optimizer",
+  "tagline": "Free Claude Code plugin for technical SEO, AI search visibility, structured data and link checks.",
+  "description": "A free, MIT-licensed toolkit for developers and publishers who use Claude Code. It helps audit a website, plan content, generate JSON-LD and check internal links. The repository has setup instructions and source code.",
+  "category": "Developer Tools",
+  "pricing": "Open Source",
+  "open_source": true,
+  "repo_url": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer",
+  "tags": [
+    "seo",
+    "claude-code",
+    "ai-search",
+    "structured-data"
+  ],
+  "featured": false,
+  "submitted_at": "2026-12-10"
+}
